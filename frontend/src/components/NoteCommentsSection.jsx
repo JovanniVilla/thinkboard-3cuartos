@@ -191,57 +191,58 @@ const NoteCommentsSection = ({
   };
 
   return (
-    <div className="lg:col-span-4 p-4 sm:p-5 bg-base-200/40 flex flex-col space-y-3.5">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-1">
-        <div className="flex items-center gap-2">
-          <MessageSquareIcon className="size-5 text-base-content/70" />
-          <h3 className="font-bold text-sm sm:text-base text-base-content">
-            Comments and activity
-          </h3>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowDetails(!showDetails)}
-          className="btn btn-xs bg-base-100 hover:bg-base-200 border border-base-content/15 text-base-content/80 font-medium rounded-lg px-2.5 shadow-2xs"
-        >
-          {showDetails ? "Hide details" : "Show details"}
-        </button>
-      </div>
-
-      {/* Comment Form */}
-      <form onSubmit={handleAddComment} className="space-y-2">
-        <div className="w-full">
-          <MarkdownEditor
-            value={commentText}
-            onChange={setCommentText}
-            placeholder="Escribe un comentario..."
-            minHeight="min-h-[85px]"
-            hideFooter
-            compactToolbar
-            users={accountsList}
-            className="rounded-2xl border-base-content/20"
-          />
-        </div>
-        <div className="flex justify-end">
+    <div className="lg:col-span-4 bg-base-200/40 lg:relative">
+      <div className="p-4 sm:p-5 flex flex-col space-y-3.5 lg:absolute lg:inset-0">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-1 shrink-0">
+          <div className="flex items-center gap-2">
+            <MessageSquareIcon className="size-5 text-base-content/70" />
+            <h3 className="font-bold text-sm sm:text-base text-base-content">
+              Comments and activity
+            </h3>
+          </div>
           <button
-            type="submit"
-            disabled={postingComment || !commentText.trim()}
-            className={`btn btn-sm rounded-xl gap-2 font-medium px-4 transition-all ${
-              commentText.trim()
-                ? "btn-primary shadow-xs"
-                : "bg-base-200/80 text-base-content/40 hover:bg-base-200/80 border-0 cursor-not-allowed"
-            }`}
+            type="button"
+            onClick={() => setShowDetails(!showDetails)}
+            className="btn btn-xs bg-base-100 hover:bg-base-200 border border-base-content/15 text-base-content/80 font-medium rounded-lg px-2.5 shadow-2xs"
           >
-            <SendIcon className="size-3.5" />
-            <span>{postingComment ? "Enviando..." : "Comentar"}</span>
+            {showDetails ? "Hide details" : "Show details"}
           </button>
         </div>
-      </form>
 
-      {/* Activity Feed */}
-      {showDetails && (
-        <div className="space-y-3 pt-1 overflow-y-auto max-h-[550px] pr-0.5">
+        {/* Comment Form */}
+        <form onSubmit={handleAddComment} className="space-y-2 shrink-0">
+          <div className="w-full">
+            <MarkdownEditor
+              value={commentText}
+              onChange={setCommentText}
+              placeholder="Escribe un comentario..."
+              minHeight="min-h-[85px]"
+              hideFooter
+              compactToolbar
+              users={accountsList}
+              className="rounded-2xl border-base-content/20"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={postingComment || !commentText.trim()}
+              className={`btn btn-sm rounded-xl gap-2 font-medium px-4 transition-all ${
+                commentText.trim()
+                  ? "btn-primary shadow-xs"
+                  : "bg-base-200/80 text-base-content/40 hover:bg-base-200/80 border-0 cursor-not-allowed"
+              }`}
+            >
+              <SendIcon className="size-3.5" />
+              <span>{postingComment ? "Enviando..." : "Comentar"}</span>
+            </button>
+          </div>
+        </form>
+
+        {/* Activity Feed */}
+        {showDetails && (
+          <div className="space-y-3 pt-1 overflow-y-auto max-h-[550px] lg:max-h-none lg:flex-1 lg:min-h-0 pr-0.5">
           {mainComments.length > 3 && (
             <div className="flex justify-center pb-2 border-b border-base-content/5">
               <button
@@ -555,8 +556,9 @@ const NoteCommentsSection = ({
               );
             })
           )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

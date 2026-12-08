@@ -85,13 +85,13 @@ const NoteTimerWidget = ({ noteId, noteTitle, onTimeUpdated }) => {
 
   if (loading) {
     return (
-      <div className="skeleton h-10 w-full rounded-xl bg-base-200/60" />
+      <div className="skeleton h-[46px] w-full rounded-xl bg-base-200/60" />
     );
   }
 
   return (
     <div
-      className={`flex items-center justify-between gap-2.5 border px-3 py-2 rounded-xl shadow-xs transition-all w-full ${
+      className={`flex items-center justify-between gap-2.5 border px-3 py-1.5 min-h-[46px] rounded-xl shadow-xs transition-all w-full ${
         isCurrentNoteRunning
           ? "bg-emerald-500/10 border-emerald-500/30"
           : "bg-base-100 border-base-content/10"
@@ -112,7 +112,7 @@ const NoteTimerWidget = ({ noteId, noteTitle, onTimeUpdated }) => {
             }`}
           />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-base-content/50 hidden sm:inline shrink-0">
+        <span className="text-xs font-semibold uppercase tracking-wider text-base-content/50 hidden md:inline shrink-0">
           Tiempo:
         </span>
 

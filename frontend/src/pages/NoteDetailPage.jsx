@@ -962,13 +962,13 @@ const NoteDetailPage = () => {
             )}
 
             {/* Time Tracking Section */}
-            <div className="bg-base-200/40 p-3 sm:p-3.5 rounded-xl border border-base-content/10 space-y-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1">Tiempo Estimado:</span>
+            <div className="bg-base-200/40 p-3 sm:p-3.5 rounded-xl border border-base-content/10 flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="shrink-0">
+                <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1.5">Tiempo Estimado:</span>
                 <div className={`dropdown popover-container ${activePopover === 'size' ? 'dropdown-open' : ''}`}>
                   <div
                     onClick={() => setActivePopover(activePopover === 'size' ? null : 'size')}
-                    className="btn btn-sm bg-base-100 hover:bg-base-200 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-3 flex-nowrap whitespace-nowrap"
+                    className="btn bg-base-100 hover:bg-base-200 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-xl cursor-pointer px-3 h-[46px] min-h-0 shadow-xs flex-nowrap whitespace-nowrap"
                   >
                     {(() => {
                       const currentSizeId = typeof note.size === "object" ? note.size?._id : note.size;
@@ -1029,8 +1029,8 @@ const NoteDetailPage = () => {
                 </div>
               </div>
 
-              {/* Seguimiento de Tiempo en su propia fila */}
-              <div className="pt-2.5 border-t border-base-content/10">
+              {/* Seguimiento de Tiempo en la misma fila */}
+              <div className="flex-1 min-w-0 pt-2.5 border-t sm:pt-0 sm:border-t-0 sm:pl-3.5 sm:border-l border-base-content/10">
                 <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1.5">Seguimiento de Tiempo:</span>
                 <NoteTimerWidget
                   noteId={note._id}
