@@ -789,14 +789,56 @@ const NoteDetailPage = () => {
 
               {/* Quick Action Buttons Row */}
               <div className="flex items-center gap-1.5 flex-wrap text-sm pt-0">
-                <button
-                  type="button"
-                  onClick={() => setActivePopover(activePopover === 'labels' ? null : 'labels')}
-                  className="btn btn-xs sm:btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content gap-1.5 rounded-lg popover-container"
-                >
-                  <PlusIcon className="size-4" />
-                  <span>Etiqueta</span>
-                </button>
+                <div className="relative popover-container">
+                  <button
+                    type="button"
+                    onClick={() => setActivePopover(activePopover === 'labels' ? null : 'labels')}
+                    className="btn btn-xs sm:btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content gap-1.5 rounded-lg"
+                  >
+                    <PlusIcon className="size-4" />
+                    <span>Etiqueta</span>
+                  </button>
+
+                  {activePopover === 'labels' && (
+                    <div className="absolute left-0 top-full mt-2 w-64 bg-base-100 border border-base-content/10 rounded-xl shadow-2xl p-4 z-50 space-y-3 text-sm">
+                      <div className="flex items-center justify-between pb-2 border-b border-base-content/10">
+                        <span className="font-bold text-base-content">Etiquetas</span>
+                        <button
+                          type="button"
+                          onClick={() => setActivePopover(null)}
+                          className="text-base-content/60 hover:text-base-content"
+                        >
+                          <XIcon className="size-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 pb-2">
+                        {boardLabels.map((defLabel) => {
+                          const isSelected = (note.labels || []).some(
+                            (l) => l.name.toLowerCase() === defLabel.name.toLowerCase()
+                          );
+                          return (
+                            <button
+                              key={defLabel._id || defLabel.name}
+                              type="button"
+                              onClick={() => toggleLabel(defLabel)}
+                              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90"
+                              style={{ backgroundColor: defLabel.color }}
+                            >
+                              <span>{defLabel.name}</span>
+                              {isSelected && <CheckCircle2Icon className="size-4" />}
+                            </button>
+                          );
+                        })}
+                        {boardLabels.length === 0 && (
+                          <div className="text-center text-xs text-base-content/50 py-2">
+                            No hay etiquetas. Configúralas en los ajustes del tablero.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 <DatesPopover
                   startDate={note.startDate}
@@ -867,80 +909,30 @@ const NoteDetailPage = () => {
             </div>
 
             {/* Labels (Etiquetas) Section */}
-            <div className="flex items-center gap-2.5 flex-wrap py-0">
-              <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 flex-shrink-0">Etiquetas:</span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {(note.labels || []).map((lbl, idx) => (
-                  <div
-                    key={idx}
-                    className="group relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-sm transition-transform hover:scale-105"
-                    style={{ backgroundColor: lbl.color || "#10B981" }}
-                  >
-                    <span>{lbl.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleLabel(lbl)}
-                      className="opacity-70 hover:opacity-100 hover:bg-black/20 rounded p-0.5"
-                      title="Quitar etiqueta"
+            {(note.labels || []).length > 0 && (
+              <div className="flex items-center gap-2.5 flex-wrap py-0">
+                <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 flex-shrink-0">Etiquetas:</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {(note.labels || []).map((lbl, idx) => (
+                    <div
+                      key={idx}
+                      className="group relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-sm transition-transform hover:scale-105"
+                      style={{ backgroundColor: lbl.color || "#10B981" }}
                     >
-                      <XIcon className="size-3" />
-                    </button>
-                  </div>
-                ))}
-
-                {/* Add Label Button & Popover */}
-                <div className="relative popover-container">
-                  <button
-                    type="button"
-                    onClick={() => setActivePopover(activePopover === 'labels' ? null : 'labels')}
-                    className="p-2 bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content rounded-lg transition-colors flex items-center justify-center"
-                    title="Agregar etiqueta"
-                  >
-                    <PlusIcon className="size-4" />
-                  </button>
-
-                  {activePopover === 'labels' && (
-                    <div className="absolute left-0 mt-2 w-64 bg-base-100 border border-base-content/10 rounded-xl shadow-2xl p-4 z-50 space-y-3 text-sm">
-                      <div className="flex items-center justify-between pb-2 border-b border-base-content/10">
-                        <span className="font-bold text-base-content">Etiquetas</span>
-                        <button
-                          type="button"
-                          onClick={() => setActivePopover(null)}
-                          className="text-base-content/60 hover:text-base-content"
-                        >
-                          <XIcon className="size-4" />
-                        </button>
-                      </div>
-
-                      <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1 pb-2">
-                        {boardLabels.map((defLabel) => {
-                          const isSelected = (note.labels || []).some(
-                            (l) => l.name.toLowerCase() === defLabel.name.toLowerCase()
-                          );
-                          return (
-                            <button
-                              key={defLabel._id || defLabel.name}
-                              type="button"
-                              onClick={() => toggleLabel(defLabel)}
-                              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold text-white transition-opacity hover:opacity-90"
-                              style={{ backgroundColor: defLabel.color }}
-                            >
-                              <span>{defLabel.name}</span>
-                              {isSelected && <CheckCircle2Icon className="size-4" />}
-                            </button>
-                          );
-                        })}
-                        {boardLabels.length === 0 && (
-                          <div className="text-center text-xs text-base-content/50 py-2">
-                            No hay etiquetas. Configúralas en los ajustes del tablero.
-                          </div>
-                        )}
-                      </div>
+                      <span>{lbl.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => toggleLabel(lbl)}
+                        className="opacity-70 hover:opacity-100 hover:bg-black/20 rounded p-0.5"
+                        title="Quitar etiqueta"
+                      >
+                        <XIcon className="size-3" />
+                      </button>
                     </div>
-                  )}
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Dates Display Section */}
             {(note.startDate || note.dueDate) && (
