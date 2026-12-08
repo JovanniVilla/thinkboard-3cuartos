@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PenSquareIcon, ArchiveIcon, ZapIcon, UserIcon, AtSignIcon, CalendarIcon, CheckIcon, TrendingUpIcon } from "lucide-react";
+import { PenSquareIcon, ArchiveIcon, ZapIcon, UserIcon, AtSignIcon, CalendarIcon, CheckIcon, TrendingUpIcon, ListChecksIcon } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
 import { Link, useLocation } from "react-router";
 import { formatDate } from "../lib/utils";
@@ -10,6 +10,7 @@ const getInitials = (name = "") => {
   if (!name || name === "Sin asignar") return "?";
   return name
     .split(" ")
+    .filter(Boolean)
     .map((n) => n[0])
     .slice(0, 2)
     .join("")
@@ -41,6 +42,46 @@ const NoteKanbanView = ({
       }
       return acc;
     }, 0);
+  };
+
+  const getMyPendingChecklistCount = (note) => {
+    if (!user?.name || !Array.isArray(note.checklist)) return 0;
+    const myName = user.name.trim().toLowerCase();
+    return note.checklist.filter(
+      (item) =>
+        !item.completed &&
+        item.assignee &&
+        item.assignee.trim().toLowerCase() === myName
+    ).length;
+  };
+
+  const getChecklistParticipants = (note) => {
+    if (!Array.isArray(note.checklist) || note.checklist.length === 0) return [];
+    const map = new Map();
+    note.checklist.forEach((item) => {
+      const raw =
+        item.assignee && item.assignee !== "Sin asignar"
+          ? item.assignee.trim()
+          : "";
+      if (!raw) return;
+      const key = raw.toLowerCase();
+      if (!map.has(key)) {
+        const acc = users.find(
+          (u) => (u.name || "").trim().toLowerCase() === key
+        );
+        map.set(key, {
+          key,
+          name: acc?.name || raw,
+          color: acc?.color || "#0284c7",
+          completed: 0,
+          total: 0,
+        });
+      }
+      const entry = map.get(key);
+      entry.total += 1;
+      if (item.completed) entry.completed += 1;
+    });
+    return Array.from(map.values());
   };
 
   const handleArchive = async (e, id) => {
@@ -188,10 +229,22 @@ const NoteKanbanView = ({
                     const isProjectFiltered = Boolean(projectItem && selectedProject === projectItem._id);
 
                     const mentionCount = getMentionCount(note);
+                    const myPendingChecklist = getMyPendingChecklistCount(note);
+                    const checklistTotal = note.checklist?.length || 0;
+                    const checklistDone = checklistTotal
+                      ? note.checklist.filter((i) => i.completed).length
+                      : 0;
+                    const checklistParticipants = getChecklistParticipants(note);
+                    const extraCollaborators = checklistParticipants.filter(
+                      (p) => p.key !== (note.user || "").trim().toLowerCase()
+                    );
+
                     const hasTopBadges = Boolean(note.projectKeyId || note.keyId || note.priority || note.value);
                     const hasSecondaryBadges = Boolean(
                       (note.labels && note.labels.length > 0) ||
                         mentionCount > 0 ||
+                        myPendingChecklist > 0 ||
+                        checklistTotal > 0 ||
                         note.startDate ||
                         note.dueDate
                     );
@@ -327,6 +380,40 @@ const NoteKanbanView = ({
                                 </div>
                               )}
 
+                              {/* My pending checklist badge */}
+                              {myPendingChecklist > 0 && (
+                                <div
+                                  className="flex items-center gap-1 bg-orange-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-2xs"
+                                  title={`Tienes ${myPendingChecklist} punto(s) de checklist pendiente(s) asignado(s) a ti`}
+                                >
+                                  <ListChecksIcon className="size-3" />
+                                  <span>Tuyos: {myPendingChecklist}</span>
+                                </div>
+                              )}
+
+                              {/* Checklist overall progress */}
+                              {checklistTotal > 0 && (
+                                <div
+                                  className={`flex items-center gap-1 text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-sm border ${
+                                    checklistDone === checklistTotal
+                                      ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                                      : "bg-base-100/80 text-base-content/70 border-base-content/10"
+                                  }`}
+                                  title={`Checklist: ${checklistDone}/${checklistTotal} completados${
+                                    checklistParticipants.length > 0
+                                      ? ` · Responsables: ${checklistParticipants
+                                          .map((p) => `${p.name} (${p.completed}/${p.total})`)
+                                          .join(", ")}`
+                                      : ""
+                                  }`}
+                                >
+                                  <ListChecksIcon className="size-3" />
+                                  <span>
+                                    {checklistDone}/{checklistTotal}
+                                  </span>
+                                </div>
+                              )}
+
                               {/* Dates Badge */}
                               {(note.startDate || note.dueDate) && (
                                 <div
@@ -365,27 +452,53 @@ const NoteKanbanView = ({
                             </div>
                           )}
 
-                          {/* Footer: Assignee, Project & Date */}
+                          {/* Footer: Assignee, Checklist Collaborators, Project & Date */}
                           <div className="pt-2 border-t border-base-content/10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[11px] text-base-content/60">
-                            <div
-                              className="flex items-center gap-1.5 min-w-0 flex-1"
-                              title={`Asignado a: ${note.user || "Sin asignar"}${userConfig?.jobTitle ? ` - ${userConfig.jobTitle}` : ""}`}
-                            >
-                              {note.user && note.user !== "Sin asignar" ? (
-                                <span
-                                  className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-white text-[9px] shadow-sm flex-shrink-0"
-                                  style={{ backgroundColor: userColor }}
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                              <div
+                                className="flex items-center gap-1.5 min-w-0"
+                                title={`Asignado a: ${note.user || "Sin asignar"}${userConfig?.jobTitle ? ` - ${userConfig.jobTitle}` : ""}`}
+                              >
+                                {note.user && note.user !== "Sin asignar" ? (
+                                  <span
+                                    className="w-5 h-5 rounded-full flex items-center justify-center font-bold text-white text-[9px] shadow-sm flex-shrink-0"
+                                    style={{ backgroundColor: userColor }}
+                                  >
+                                    {getInitials(note.user)}
+                                  </span>
+                                ) : (
+                                  <span className="w-5 h-5 rounded-full bg-base-300 flex items-center justify-center text-base-content/40 flex-shrink-0">
+                                    <UserIcon className="size-3" />
+                                  </span>
+                                )}
+                                <span className="truncate font-medium text-base-content/80">
+                                  {note.user || "Sin asignar"}
+                                </span>
+                              </div>
+
+                              {extraCollaborators.length > 0 && (
+                                <div
+                                  className="flex items-center -space-x-1 ml-0.5 shrink-0"
+                                  title={`Colaborando en checklist: ${extraCollaborators
+                                    .map((p) => `${p.name} (${p.completed}/${p.total})`)
+                                    .join(", ")}`}
                                 >
-                                  {getInitials(note.user)}
-                                </span>
-                              ) : (
-                                <span className="w-5 h-5 rounded-full bg-base-300 flex items-center justify-center text-base-content/40 flex-shrink-0">
-                                  <UserIcon className="size-3" />
-                                </span>
+                                  {extraCollaborators.slice(0, 3).map((p) => (
+                                    <span
+                                      key={p.key}
+                                      className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white ring-1 ring-base-200 shrink-0"
+                                      style={{ backgroundColor: p.color }}
+                                    >
+                                      {getInitials(p.name)}
+                                    </span>
+                                  ))}
+                                  {extraCollaborators.length > 3 && (
+                                    <span className="w-4 h-4 rounded-full bg-base-300 text-base-content/75 flex items-center justify-center text-[8px] font-semibold ring-1 ring-base-200 shrink-0">
+                                      +{extraCollaborators.length - 3}
+                                    </span>
+                                  )}
+                                </div>
                               )}
-                              <span className="truncate font-medium text-base-content/80">
-                                {note.user || "Sin asignar"}
-                              </span>
                             </div>
 
                             <div className="flex items-center gap-1.5 flex-shrink-0 ml-auto">

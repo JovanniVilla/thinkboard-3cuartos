@@ -5,6 +5,7 @@ import TaskSizeConfig from "../models/TaskSizeConfig.js";
 import Project from "../models/Project.js";
 import Subtask from "../models/Subtask.js";
 import VideoNote from "../models/VideoNote.js";
+import User from "../models/User.js";
 import { syncTaskFilesStatus } from "../utils/fileSync.js";
 import {
   generateActivityId,
@@ -35,17 +36,40 @@ function normalizeObjectIdStr(val) {
   return String(val);
 }
 
+function normalizeChecklistAssignee(val) {
+  if (!val) return "";
+  const trimmed = String(val).trim();
+  return trimmed === "Sin asignar" ? "" : trimmed;
+}
+
+function sanitizeChecklistItems(items) {
+  if (!Array.isArray(items)) return [];
+  return items.map((item) => ({
+    ...item,
+    assignee: normalizeChecklistAssignee(item?.assignee),
+  }));
+}
+
 export async function getAllNotes(req, res) {
   try {
     const filter = { archived: { $ne: true } };
 
     if (req.user && req.user.role === "client") {
-      // Clients only see tasks assigned to them that are either in an
-      // authorized project or have no project at all
-      filter.user = req.user.name;
-      filter.$or = [
-        { project: { $in: req.user.assignedProjects || [] } },
-        { project: null },
+      // Clients only see tasks assigned to them (directly or via checklist)
+      // that are either in an authorized project or have no project at all
+      filter.$and = [
+        {
+          $or: [
+            { user: req.user.name },
+            { "checklist.assignee": req.user.name },
+          ],
+        },
+        {
+          $or: [
+            { project: { $in: req.user.assignedProjects || [] } },
+            { project: null },
+          ],
+        },
       ];
     }
 
@@ -64,7 +88,10 @@ export async function getNoteById(req, res) {
     if (req.user?.role === "client") {
       const assigned = (req.user.assignedProjects || []).map((id) => id.toString());
       const inProject = !note.project || assigned.includes(note.project.toString());
-      if (!inProject || note.user !== req.user.name) {
+      const hasChecklistAssignment = (note.checklist || []).some(
+        (item) => normalizeChecklistAssignee(item.assignee) === req.user.name
+      );
+      if (!inProject || (note.user !== req.user.name && !hasChecklistAssignment)) {
         return res.status(403).json({ message: "Acceso denegado a esta tarea" });
       }
     }
@@ -191,7 +218,7 @@ export async function createNote(req, res) {
       ...(timeSpent !== undefined && { timeSpent }),
       completedAt,
       labels: labels || [],
-      checklist: checklist || [],
+      checklist: sanitizeChecklistItems(checklist),
       activities: [
         {
           id: creationActId,
@@ -513,23 +540,30 @@ export async function updateNote(req, res) {
     }
 
     // 7. Checklist changes
-    if (checklist !== undefined && Array.isArray(checklist)) {
+    const sanitizedChecklist =
+      checklist !== undefined && Array.isArray(checklist)
+        ? sanitizeChecklistItems(checklist)
+        : undefined;
+
+    if (sanitizedChecklist !== undefined) {
       const oldChecklist = currentNote.checklist || [];
       const getItemKey = (item) => String(item.id || item._id || "");
       const oldMap = new Map(oldChecklist.map((item) => [getItemKey(item), item]));
-      const newMap = new Map(checklist.map((item) => [getItemKey(item), item]));
+      const newMap = new Map(sanitizedChecklist.map((item) => [getItemKey(item), item]));
 
-      if (oldChecklist.length > 1 && checklist.length === 0) {
+      if (oldChecklist.length > 1 && sanitizedChecklist.length === 0) {
         recordAction(
           `${actor} eliminó todos los elementos del checklist (${oldChecklist.length})`,
           `Eliminó todos los elementos del checklist (${oldChecklist.length})`
         );
       } else {
         for (const [key, newItem] of newMap.entries()) {
+          const newAssignee = normalizeChecklistAssignee(newItem.assignee);
           if (!key || !oldMap.has(key)) {
+            const assigneeSuffix = newAssignee ? ` (responsable: ${newAssignee})` : "";
             recordAction(
-              `${actor} agregó "${newItem.title}" al checklist`,
-              `Agregó "${newItem.title}" al checklist`
+              `${actor} agregó "${newItem.title}" al checklist${assigneeSuffix}`,
+              `Agregó "${newItem.title}" al checklist${assigneeSuffix}`
             );
           } else {
             const oldItem = oldMap.get(key);
@@ -551,6 +585,25 @@ export async function updateNote(req, res) {
                 `${actor} editó "${oldItem.title}" a "${newItem.title}" en el checklist`,
                 `Editó en checklist: "${oldItem.title}" → "${newItem.title}"`
               );
+            }
+            const oldAssignee = normalizeChecklistAssignee(oldItem.assignee);
+            if (oldAssignee !== newAssignee) {
+              if (!oldAssignee && newAssignee) {
+                recordAction(
+                  `${actor} asignó "${newItem.title}" del checklist a ${newAssignee}`,
+                  `Asignó "${newItem.title}" del checklist a ${newAssignee}`
+                );
+              } else if (oldAssignee && !newAssignee) {
+                recordAction(
+                  `${actor} quitó a ${oldAssignee} de "${newItem.title}" en el checklist`,
+                  `Quitó a ${oldAssignee} de "${newItem.title}" en el checklist`
+                );
+              } else {
+                recordAction(
+                  `${actor} reasignó "${newItem.title}" del checklist de ${oldAssignee} a ${newAssignee}`,
+                  `Reasignó "${newItem.title}" del checklist de ${oldAssignee} a ${newAssignee}`
+                );
+              }
             }
           }
         }
@@ -731,7 +784,7 @@ export async function updateNote(req, res) {
         projectKeyId: finalProjectKeyId,
         keyId: finalKeyId,
         ...(labels !== undefined && { labels }),
-        ...(checklist !== undefined && { checklist }),
+        ...(sanitizedChecklist !== undefined && { checklist: sanitizedChecklist }),
         ...(taskDriveLink !== undefined && { taskDriveLink }),
         ...(startDate !== undefined && { startDate }),
         ...(dueDate !== undefined && { dueDate }),
@@ -759,11 +812,25 @@ export async function updateNote(req, res) {
     }
 
     // Sync checklist changes with associated Subtasks (pins) and VideoNotes
-    if (checklist !== undefined && Array.isArray(checklist)) {
-      for (const item of checklist) {
+    if (sanitizedChecklist !== undefined) {
+      const userIdCache = new Map();
+      for (const item of sanitizedChecklist) {
         if (item.subtaskId) {
           const subtaskStatus = item.completed ? "completed" : "pending";
-          await Subtask.findByIdAndUpdate(item.subtaskId, { status: subtaskStatus });
+          let assignedUserId = null;
+          if (item.assignee) {
+            if (userIdCache.has(item.assignee)) {
+              assignedUserId = userIdCache.get(item.assignee);
+            } else {
+              const foundUser = await User.findOne({ name: item.assignee }).select("_id").lean();
+              assignedUserId = foundUser?._id || null;
+              userIdCache.set(item.assignee, assignedUserId);
+            }
+          }
+          await Subtask.findByIdAndUpdate(item.subtaskId, {
+            status: subtaskStatus,
+            assignedTo: assignedUserId,
+          });
         }
         if (item.videoNoteId) {
           const videoStatus = item.completed ? "resolved" : "pending";

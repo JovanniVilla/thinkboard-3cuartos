@@ -96,7 +96,7 @@ const NoteFilters = ({
                 ? "bg-primary/10 border-primary/30 text-primary font-medium shadow-xs" 
                 : "bg-base-200/50 hover:bg-base-200 border-base-content/20 text-base-content/80 font-normal"
             }`}
-            title="Filtrar por mis tareas asignadas o con comentarios"
+            title="Filtrar por mis tareas asignadas, puntos de checklist asignados o comentarios"
           >
             <input
               type="checkbox"

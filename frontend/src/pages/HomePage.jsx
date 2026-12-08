@@ -219,18 +219,32 @@ const HomePage = () => {
     if (selectedValue && selectedValue !== newNote.value) {
       setSelectedValue("");
     }
-    if (selectedUser && selectedUser !== newNote.user) {
-      setSelectedUser("");
+    if (selectedUser) {
+      const matchesNoteOwner = newNote.user === selectedUser;
+      const matchesChecklist =
+        selectedUser !== "Sin asignar" &&
+        (newNote.checklist || []).some(
+          (item) =>
+            (item.assignee || "").trim().toLowerCase() ===
+            selectedUser.trim().toLowerCase()
+        );
+      if (!matchesNoteOwner && !matchesChecklist) {
+        setSelectedUser("");
+      }
     }
     if (selectedProject && selectedProject !== newNote.project) {
       setSelectedProject("");
     }
-    if (
-      showMyTasks &&
-      currentUser?.name &&
-      (newNote.user || "").trim().toLowerCase() !== currentUser.name.trim().toLowerCase()
-    ) {
-      setShowMyTasks(false);
+    if (showMyTasks && currentUser?.name) {
+      const currentName = currentUser.name.trim().toLowerCase();
+      const isNoteOwner =
+        (newNote.user || "").trim().toLowerCase() === currentName;
+      const hasMyChecklist = (newNote.checklist || []).some(
+        (item) => (item.assignee || "").trim().toLowerCase() === currentName
+      );
+      if (!isNoteOwner && !hasMyChecklist) {
+        setShowMyTasks(false);
+      }
     }
     if (newNote.status?.toLowerCase() === "completado") {
       setShowCompleted(true);
@@ -322,8 +336,19 @@ const HomePage = () => {
       if (selectedValue && (note.value || "Medio") !== selectedValue) {
         return false;
       }
-      if (selectedUser && note.user !== selectedUser) {
-        return false;
+      if (selectedUser) {
+        if (selectedUser === "Sin asignar") {
+          if (note.user && note.user !== "Sin asignar") return false;
+        } else {
+          const targetUser = selectedUser.trim().toLowerCase();
+          const isOwner = (note.user || "").trim().toLowerCase() === targetUser;
+          const isChecklistResponsible = (note.checklist || []).some(
+            (item) => (item.assignee || "").trim().toLowerCase() === targetUser
+          );
+          if (!isOwner && !isChecklistResponsible) {
+            return false;
+          }
+        }
       }
       if (!showCompleted && selectedStatus !== "Completado" && note.status?.toLowerCase() === "completado") {
         return false;
@@ -331,13 +356,16 @@ const HomePage = () => {
       if (showMyTasks && currentUser?.name) {
         const currentName = currentUser.name.trim().toLowerCase();
         const isAssigned = (note.user || "").trim().toLowerCase() === currentName;
+        const isChecklistAssigned = (note.checklist || []).some(
+          (item) => (item.assignee || "").trim().toLowerCase() === currentName
+        );
         const isMentioned = (note.activities || []).some(
           (act) => (act.mentions || []).some((m) => (m || "").trim().toLowerCase() === currentName)
         );
         const hasCommented = (note.activities || []).some(
           (act) => act.type === "comment" && (act.user || "").trim().toLowerCase() === currentName
         );
-        if (!isAssigned && !isMentioned && !hasCommented) {
+        if (!isAssigned && !isChecklistAssigned && !isMentioned && !hasCommented) {
           return false;
         }
       }

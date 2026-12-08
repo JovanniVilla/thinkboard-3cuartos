@@ -68,6 +68,7 @@ const noteSchema = new mongoose.Schema(
         id: { type: String },
         title: { type: String, required: true },
         completed: { type: Boolean, default: false },
+        assignee: { type: String, trim: true, default: "" },
         subtaskId: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "Subtask",

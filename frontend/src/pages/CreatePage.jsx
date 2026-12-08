@@ -24,8 +24,10 @@ import { usePriorities } from "../lib/usePriorities";
 import { useAccounts } from "../lib/useAccounts";
 import { useProjects } from "../lib/useProjects";
 import { useValues } from "../lib/useValues";
+import { useAuth } from "../lib/AuthContext";
 import MarkdownEditor from "../components/MarkdownEditor";
 import UserSelect from "../components/UserSelect";
+import ChecklistAssigneePicker from "../components/ChecklistAssigneePicker";
 
 const CreatePage = () => {
   const { statuses } = useStatuses();
@@ -33,6 +35,7 @@ const CreatePage = () => {
   const { accounts } = useAccounts();
   const { projects } = useProjects();
   const { values } = useValues();
+  const { user: currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const outletContext = useOutletContext();
@@ -47,6 +50,7 @@ const CreatePage = () => {
   const [loading, setLoading] = useState(false);
   const [checklist, setChecklist] = useState([]);
   const [newChecklistItem, setNewChecklistItem] = useState("");
+  const [newChecklistAssignee, setNewChecklistAssignee] = useState("");
   const [expandChecklist, setExpandChecklist] = useState(false);
   const [editingChecklistId, setEditingChecklistId] = useState(null);
   const [editingChecklistTitle, setEditingChecklistTitle] = useState("");
@@ -89,12 +93,31 @@ const CreatePage = () => {
   const handleAddChecklistItem = (e) => {
     e.preventDefault();
     if (!newChecklistItem.trim()) return;
-    setChecklist([...checklist, {
-      id: Date.now().toString(),
-      title: newChecklistItem.trim(),
-      completed: false
-    }]);
+    const cleanAssignee =
+      newChecklistAssignee && newChecklistAssignee !== "Sin asignar"
+        ? newChecklistAssignee.trim()
+        : "";
+    setChecklist([
+      ...checklist,
+      {
+        id: Date.now().toString(),
+        title: newChecklistItem.trim(),
+        completed: false,
+        assignee: cleanAssignee,
+      },
+    ]);
     setNewChecklistItem("");
+    setNewChecklistAssignee("");
+  };
+
+  const handleAssignChecklistItem = (id, assigneeName) => {
+    const cleanAssignee =
+      assigneeName && assigneeName !== "Sin asignar" ? assigneeName.trim() : "";
+    setChecklist(
+      checklist.map((item) =>
+        item.id === id ? { ...item, assignee: cleanAssignee } : item
+      )
+    );
   };
 
   const handleToggleChecklistItem = (id) => {
@@ -524,26 +547,36 @@ const CreatePage = () => {
                                   {item.title}
                                 </span>
                               </label>
-                              <div className="flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingChecklistId(item.id);
-                                    setEditingChecklistTitle(item.title);
-                                  }}
-                                  className="text-base-content/40 hover:text-base-content p-1 transition-colors"
-                                  title="Editar"
-                                >
-                                  <PencilIcon className="size-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteChecklistItem(item.id)}
-                                  className="text-error/40 hover:text-error transition-colors p-1"
-                                  title="Eliminar"
-                                >
-                                  <Trash2Icon className="size-4" />
-                                </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <ChecklistAssigneePicker
+                                  users={accounts}
+                                  value={item.assignee || ""}
+                                  currentUserName={currentUser?.name || ""}
+                                  onChange={(newAssignee) =>
+                                    handleAssignChecklistItem(item.id, newAssignee)
+                                  }
+                                />
+                                <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover/item:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingChecklistId(item.id);
+                                      setEditingChecklistTitle(item.title);
+                                    }}
+                                    className="text-base-content/40 hover:text-base-content p-1 transition-colors"
+                                    title="Editar"
+                                  >
+                                    <PencilIcon className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteChecklistItem(item.id)}
+                                    className="text-error/40 hover:text-error transition-colors p-1"
+                                    title="Eliminar"
+                                  >
+                                    <Trash2Icon className="size-4" />
+                                  </button>
+                                </div>
                               </div>
                             </>
                           )}
@@ -551,13 +584,20 @@ const CreatePage = () => {
                       ))}
                     </div>
 
-                    <form onSubmit={handleAddChecklistItem} className="flex items-center gap-2 mt-2">
+                    <form onSubmit={handleAddChecklistItem} className="flex items-center gap-2 mt-2 flex-wrap sm:flex-nowrap">
                       <input
                         type="text"
-                        className="input input-sm flex-1 bg-base-100 border border-base-content/20 text-sm focus:border-primary"
+                        className="input input-sm flex-1 min-w-[160px] bg-base-100 border border-base-content/20 text-sm focus:border-primary"
                         placeholder="Añadir un elemento..."
                         value={newChecklistItem}
                         onChange={(e) => setNewChecklistItem(e.target.value)}
+                      />
+                      <ChecklistAssigneePicker
+                        variant="input"
+                        users={accounts}
+                        value={newChecklistAssignee}
+                        currentUserName={currentUser?.name || ""}
+                        onChange={setNewChecklistAssignee}
                       />
                       <button
                         type="submit"

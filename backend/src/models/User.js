@@ -78,6 +78,11 @@ userSchema.post("save", async function (doc) {
   try {
     await Promise.all([
       mongoose.model("Note").updateMany({ user: oldName }, { $set: { user: doc.name } }),
+      mongoose.model("Note").updateMany(
+        { "checklist.assignee": oldName },
+        { $set: { "checklist.$[elem].assignee": doc.name } },
+        { arrayFilters: [{ "elem.assignee": oldName }] }
+      ),
       mongoose.model("Project").updateMany(
         { defaultAssignee: oldName },
         { $set: { defaultAssignee: doc.name } }

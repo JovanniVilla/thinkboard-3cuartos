@@ -299,6 +299,57 @@ const NoteListView = ({
     }, 0);
   };
 
+  const getInitials = (name = "") => {
+    if (!name || name === "Sin asignar") return "?";
+    return name
+      .split(" ")
+      .filter(Boolean)
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  };
+
+  const getMyPendingChecklistCount = (note) => {
+    if (!user?.name || !Array.isArray(note.checklist)) return 0;
+    const myName = user.name.trim().toLowerCase();
+    return note.checklist.filter(
+      (item) =>
+        !item.completed &&
+        item.assignee &&
+        item.assignee.trim().toLowerCase() === myName
+    ).length;
+  };
+
+  const getChecklistParticipants = (note) => {
+    if (!Array.isArray(note.checklist) || note.checklist.length === 0) return [];
+    const map = new Map();
+    note.checklist.forEach((item) => {
+      const raw =
+        item.assignee && item.assignee !== "Sin asignar"
+          ? item.assignee.trim()
+          : "";
+      if (!raw) return;
+      const key = raw.toLowerCase();
+      if (!map.has(key)) {
+        const acc = users.find(
+          (u) => (u.name || "").trim().toLowerCase() === key
+        );
+        map.set(key, {
+          key,
+          name: acc?.name || raw,
+          color: acc?.color || "#0284c7",
+          completed: 0,
+          total: 0,
+        });
+      }
+      const entry = map.get(key);
+      entry.total += 1;
+      if (item.completed) entry.completed += 1;
+    });
+    return Array.from(map.values());
+  };
+
   const handleArchive = async (e, id) => {
     e.preventDefault();
     e.stopPropagation();
@@ -460,6 +511,16 @@ const NoteListView = ({
                 </div>
               )}
 
+              {getMyPendingChecklistCount(note) > 0 && editingTitleId !== note._id && (
+                <div
+                  className="flex items-center gap-1 bg-orange-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-2xs shrink-0"
+                  title={`Tienes ${getMyPendingChecklistCount(note)} punto(s) de checklist pendiente(s) asignado(s) a ti`}
+                >
+                  <ListChecksIcon className="size-3" />
+                  {getMyPendingChecklistCount(note)}
+                </div>
+              )}
+
               {activeNoteEntry &&
                 String(activeNoteEntry.noteId?._id || activeNoteEntry.noteId) === String(note._id) && (
                   <span
@@ -474,24 +535,61 @@ const NoteListView = ({
           </td>
         );
 
-      case "checklist":
+      case "checklist": {
+        const totalChecklist = note.checklist?.length || 0;
+        const doneChecklist = totalChecklist
+          ? note.checklist.filter((i) => i.completed).length
+          : 0;
+        const participants = getChecklistParticipants(note);
+        const participantsSummary =
+          participants.length > 0
+            ? ` · Responsables: ${participants
+                .map((p) => `${p.name} (${p.completed}/${p.total})`)
+                .join(", ")}`
+            : "";
+
         return (
           <td {...baseTdProps}>
-            {note.checklist?.length > 0 ? (
+            {totalChecklist > 0 ? (
               <div
-                className="flex items-center gap-1.5 text-xs font-medium text-base-content/70"
-                title={`${note.checklist.filter((i) => i.completed).length} de ${note.checklist.length} completados`}
+                className="flex items-center gap-1.5 text-xs font-medium text-base-content/75"
+                title={`${doneChecklist} de ${totalChecklist} completados${participantsSummary}`}
               >
-                <ListChecksIcon className="size-4 opacity-70 shrink-0" />
+                <ListChecksIcon
+                  className={`size-4 shrink-0 ${
+                    doneChecklist === totalChecklist
+                      ? "text-emerald-500"
+                      : "opacity-70"
+                  }`}
+                />
                 <span>
-                  {note.checklist.filter((i) => i.completed).length}/{note.checklist.length}
+                  {doneChecklist}/{totalChecklist}
                 </span>
+                {participants.length > 0 && (
+                  <div className="flex items-center -space-x-1 ml-0.5">
+                    {participants.slice(0, 3).map((p) => (
+                      <span
+                        key={p.key}
+                        className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white ring-1 ring-base-100 shrink-0"
+                        style={{ backgroundColor: p.color }}
+                      >
+                        {getInitials(p.name)}
+                      </span>
+                    ))}
+                    {participants.length > 3 && (
+                      <span className="w-4 h-4 rounded-full bg-base-300 text-base-content/75 flex items-center justify-center text-[8px] font-semibold ring-1 ring-base-100 shrink-0">
+                        +{participants.length - 3}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <span className="text-xs text-base-content/40">-</span>
             )}
           </td>
         );
+      }
 
       case "labels":
         return (

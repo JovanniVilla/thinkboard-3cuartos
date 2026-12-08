@@ -39,6 +39,7 @@ import { useTaskSizes } from "../lib/useTaskSizes";
 import { useValues } from "../lib/useValues";
 import DatesPopover from "../components/DatesPopover";
 import UserSelect from "../components/UserSelect";
+import ChecklistAssigneePicker from "../components/ChecklistAssigneePicker";
 import VisualAnnotationsSection from "../components/annotations/VisualAnnotationsSection";
 import AnnotationCanvas from "../components/annotations/AnnotationCanvas";
 import VideoNotesSection from "../components/videonotes/VideoNotesSection";
@@ -46,6 +47,17 @@ import NoteTimerWidget from "../components/timetracking/NoteTimerWidget";
 import NoteCommentsSection from "../components/NoteCommentsSection";
 import { useTimeTracking } from "../lib/TimeTrackingContext";
 import { FolderKeyIcon, ClockIcon } from "lucide-react";
+
+const getInitials = (name = "") => {
+  if (!name || name === "Sin asignar") return "?";
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+};
 
 const NoteDetailPage = () => {
   const [note, setNote] = useState(null);
@@ -68,6 +80,8 @@ const NoteDetailPage = () => {
 
   // Checklist state
   const [newChecklistTitle, setNewChecklistTitle] = useState("");
+  const [newChecklistAssignee, setNewChecklistAssignee] = useState("");
+  const [checklistAssigneeFilter, setChecklistAssigneeFilter] = useState("");
   const [hideChecked, setHideChecked] = useState(true);
   const [editingChecklistId, setEditingChecklistId] = useState(null);
   const [editingChecklistTitle, setEditingChecklistTitle] = useState("");
@@ -319,15 +333,32 @@ const NoteDetailPage = () => {
     e.preventDefault();
     if (!newChecklistTitle.trim()) return;
 
+    const cleanAssignee =
+      newChecklistAssignee && newChecklistAssignee !== "Sin asignar"
+        ? newChecklistAssignee.trim()
+        : "";
+
     const newItem = {
       id: Date.now().toString(),
       title: newChecklistTitle.trim(),
       completed: false,
+      assignee: cleanAssignee,
     };
 
     const nextChecklist = [...(note.checklist || []), newItem];
     setNote({ ...note, checklist: nextChecklist });
     setNewChecklistTitle("");
+    setNewChecklistAssignee("");
+    handleSaveNote({ checklist: nextChecklist });
+  };
+
+  const handleAssignChecklistItem = (itemId, assigneeName) => {
+    const cleanAssignee =
+      assigneeName && assigneeName !== "Sin asignar" ? assigneeName.trim() : "";
+    const nextChecklist = (note.checklist || []).map((item) =>
+      item.id === itemId ? { ...item, assignee: cleanAssignee } : item
+    );
+    setNote({ ...note, checklist: nextChecklist });
     handleSaveNote({ checklist: nextChecklist });
   };
 
@@ -439,12 +470,69 @@ const NoteDetailPage = () => {
     );
   }
 
-  // Checklist calculations
+  // Checklist calculations & participants summary
   const checklistItems = note.checklist || [];
   const completedCount = checklistItems.filter((i) => i.completed).length;
   const totalCount = checklistItems.length;
   const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-  const displayedChecklist = hideChecked ? checklistItems.filter((i) => !i.completed) : checklistItems;
+
+  const participantMap = new Map();
+  let unassignedChecklistCount = 0;
+  let unassignedCompletedCount = 0;
+
+  checklistItems.forEach((item) => {
+    const rawAssignee = item.assignee && item.assignee !== "Sin asignar" ? item.assignee.trim() : "";
+    if (!rawAssignee) {
+      unassignedChecklistCount += 1;
+      if (item.completed) unassignedCompletedCount += 1;
+      return;
+    }
+    const key = rawAssignee.toLowerCase();
+    if (!participantMap.has(key)) {
+      const acc = accounts.find((a) => (a.name || "").trim().toLowerCase() === key);
+      const isMe =
+        Boolean(currentUser?.name) &&
+        currentUser.name.trim().toLowerCase() === key;
+      participantMap.set(key, {
+        key,
+        name: acc?.name || rawAssignee,
+        shortName: (acc?.name || rawAssignee).split(/\s+/)[0],
+        color: acc?.color || "#0284c7",
+        completed: 0,
+        total: 0,
+        isMe,
+      });
+    }
+    const entry = participantMap.get(key);
+    entry.total += 1;
+    if (item.completed) entry.completed += 1;
+  });
+
+  const checklistParticipants = Array.from(participantMap.values()).sort((a, b) => {
+    if (a.isMe && !b.isMe) return -1;
+    if (!a.isMe && b.isMe) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  const activeChecklistFilter =
+    checklistAssigneeFilter === "__unassigned__"
+      ? unassignedChecklistCount > 0
+        ? "__unassigned__"
+        : ""
+      : checklistAssigneeFilter && participantMap.has(checklistAssigneeFilter)
+      ? checklistAssigneeFilter
+      : "";
+
+  const displayedChecklist = checklistItems.filter((item) => {
+    if (hideChecked && item.completed) return false;
+    if (!activeChecklistFilter) return true;
+    const rawAssignee =
+      item.assignee && item.assignee !== "Sin asignar"
+        ? item.assignee.trim().toLowerCase()
+        : "";
+    if (activeChecklistFilter === "__unassigned__") return !rawAssignee;
+    return rawAssignee === activeChecklistFilter;
+  });
 
   const currentStatus = note.status || "Pendiente";
 
@@ -1162,123 +1250,238 @@ const NoteDetailPage = () => {
                 </div>
               </div>
 
+              {/* Participants Filter Bar (only visible when at least one item has an assignee) */}
+              {checklistParticipants.length > 0 && (
+                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-base-content/50 mr-0.5">
+                    Responsables:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setChecklistAssigneeFilter("")}
+                    className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                      !activeChecklistFilter
+                        ? "bg-primary text-primary-content border-primary shadow-2xs"
+                        : "bg-base-200 hover:bg-base-300 border-base-content/10 text-base-content/75"
+                    }`}
+                  >
+                    Todos ({completedCount}/{totalCount})
+                  </button>
+
+                  {checklistParticipants.map((p) => {
+                    const isActive = activeChecklistFilter === p.key;
+                    const allDone = p.completed === p.total;
+                    return (
+                      <button
+                        key={p.key}
+                        type="button"
+                        onClick={() =>
+                          setChecklistAssigneeFilter(isActive ? "" : p.key)
+                        }
+                        className={`inline-flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-primary text-primary-content border-primary shadow-2xs"
+                            : p.isMe && !allDone
+                            ? "bg-orange-500/15 hover:bg-orange-500/25 border-orange-500/40 text-base-content"
+                            : "bg-base-200 hover:bg-base-300 border-base-content/10 text-base-content/85"
+                        }`}
+                        title={`Filtrar checklist de ${p.name} (${p.completed}/${p.total} completados)`}
+                      >
+                        <span
+                          className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0"
+                          style={{ backgroundColor: p.color }}
+                        >
+                          {getInitials(p.name)}
+                        </span>
+                        <span className="truncate max-w-[90px]">
+                          {p.isMe ? "Tú" : p.shortName}
+                        </span>
+                        <span
+                          className={`font-mono text-[10px] ${
+                            isActive
+                              ? "text-primary-content/90"
+                              : allDone
+                              ? "text-emerald-500 font-semibold"
+                              : "opacity-70"
+                          }`}
+                        >
+                          {p.completed}/{p.total}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  {unassignedChecklistCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setChecklistAssigneeFilter(
+                          activeChecklistFilter === "__unassigned__"
+                            ? ""
+                            : "__unassigned__"
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                        activeChecklistFilter === "__unassigned__"
+                          ? "bg-primary text-primary-content border-primary shadow-2xs"
+                          : "bg-base-200 hover:bg-base-300 border-base-content/10 text-base-content/65"
+                      }`}
+                    >
+                      Sin asignar ({unassignedCompletedCount}/{unassignedChecklistCount})
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Checklist Items List Container */}
               <div className="space-y-3">
                 <div className={`space-y-2 ${expandChecklist ? "" : "max-h-[240px] overflow-y-auto pr-1"}`}>
-                  {displayedChecklist.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between p-2.5 rounded-lg bg-base-200 hover:bg-base-300/80 border border-base-content/5 transition-colors group"
-                    >
-                      {editingChecklistId === item.id ? (
-                        <div className="flex items-center gap-2 flex-1 w-full">
-                          <input
-                            type="text"
-                            className="flex-1 bg-base-100 border border-base-content/20 text-sm text-base-content rounded px-2.5 py-1 focus:border-primary focus:outline-none"
-                            value={editingChecklistTitle}
-                            onChange={(e) => setEditingChecklistTitle(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") {
-                                e.preventDefault();
-                                handleUpdateChecklistItem(item.id);
-                              } else if (e.key === "Escape") {
-                                setEditingChecklistId(null);
-                              }
-                            }}
-                            autoFocus
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateChecklistItem(item.id)}
-                            className="text-success hover:text-success/80 transition-colors p-1"
-                            title="Guardar cambios"
-                          >
-                            <CheckIcon className="size-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingChecklistId(null)}
-                            className="text-base-content/40 hover:text-base-content transition-colors p-1"
-                            title="Cancelar"
-                          >
-                            <XIcon className="size-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <>
-                          <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                  {displayedChecklist.map((item) => {
+                    const isAssignedToMe =
+                      Boolean(currentUser?.name) &&
+                      Boolean(item.assignee) &&
+                      item.assignee.trim().toLowerCase() ===
+                        currentUser.name.trim().toLowerCase();
+
+                    return (
+                      <div
+                        key={item.id}
+                        className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border transition-colors group ${
+                          isAssignedToMe && !item.completed
+                            ? "bg-orange-500/10 hover:bg-orange-500/15 border-orange-500/30"
+                            : "bg-base-200 hover:bg-base-300/80 border-base-content/5"
+                        }`}
+                      >
+                        {editingChecklistId === item.id ? (
+                          <div className="flex items-center gap-2 flex-1 w-full">
                             <input
-                              type="checkbox"
-                              checked={item.completed}
-                              onChange={() => handleToggleChecklistItem(item.id)}
-                              className="checkbox checkbox-sm checkbox-primary rounded border-base-content/30"
+                              type="text"
+                              className="flex-1 bg-base-100 border border-base-content/20 text-sm text-base-content rounded px-2.5 py-1 focus:border-primary focus:outline-none"
+                              value={editingChecklistTitle}
+                              onChange={(e) => setEditingChecklistTitle(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleUpdateChecklistItem(item.id);
+                                } else if (e.key === "Escape") {
+                                  setEditingChecklistId(null);
+                                }
+                              }}
+                              autoFocus
                             />
-                            <span
-                              className={`text-sm ${item.completed ? "line-through text-base-content/40" : "text-base-content"
-                                }`}
-                            >
-                              {item.title}
-                            </span>
-
-                            {/* Badge con enlace directo al pin en el visor de anotaciones */}
-                            {item.subtaskId && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleOpenPinFromChecklist(item);
-                                }}
-                                className="badge badge-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 gap-1 py-1 px-1.5 ml-1 transition-all cursor-pointer font-medium"
-                                title="Abrir archivo y enfocar marcador"
-                              >
-                                <MapPinIcon className="size-2.5" />
-                                <span>Pin {item.pageNumber > 1 ? `(Pág. ${item.pageNumber})` : ""}</span>
-                              </button>
-                            )}
-
-                            {/* Badge con enlace directo para reproducir la video nota */}
-                            {item.videoNoteId && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleOpenVideoNoteFromChecklist(item.videoNoteId);
-                                }}
-                                className="badge badge-xs bg-error/15 hover:bg-error/25 text-error border border-error/30 gap-1 py-1 px-1.5 ml-1 transition-all cursor-pointer font-medium"
-                                title="Reproducir Video Nota"
-                              >
-                                <VideoIcon className="size-2.5" />
-                                <span>Video Nota</span>
-                              </button>
-                            )}
-                          </label>
-                          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
                               type="button"
-                              onClick={() => {
-                                setEditingChecklistId(item.id);
-                                setEditingChecklistTitle(item.title);
-                              }}
-                              className="text-base-content/40 hover:text-primary transition-colors p-1"
-                              title="Editar elemento"
+                              onClick={() => handleUpdateChecklistItem(item.id)}
+                              className="text-success hover:text-success/80 transition-colors p-1"
+                              title="Guardar cambios"
                             >
-                              <PencilIcon className="size-4" />
+                              <CheckIcon className="size-4" />
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDeleteChecklistItem(item.id)}
-                              className="text-base-content/40 hover:text-error transition-colors p-1"
-                              title="Eliminar elemento"
+                              onClick={() => setEditingChecklistId(null)}
+                              className="text-base-content/40 hover:text-base-content transition-colors p-1"
+                              title="Cancelar"
                             >
-                              <Trash2Icon className="size-4" />
+                              <XIcon className="size-4" />
                             </button>
                           </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
+                        ) : (
+                          <>
+                            <label className="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={item.completed}
+                                onChange={() => handleToggleChecklistItem(item.id)}
+                                className="checkbox checkbox-sm checkbox-primary rounded border-base-content/30 shrink-0"
+                              />
+                              <span
+                                onDoubleClick={(e) => {
+                                  e.preventDefault();
+                                  setEditingChecklistId(item.id);
+                                  setEditingChecklistTitle(item.title);
+                                }}
+                                className={`text-sm break-words ${
+                                  item.completed
+                                    ? "line-through text-base-content/40"
+                                    : "text-base-content"
+                                }`}
+                              >
+                                {item.title}
+                              </span>
+
+                              {/* Badge con enlace directo al pin en el visor de anotaciones */}
+                              {item.subtaskId && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleOpenPinFromChecklist(item);
+                                  }}
+                                  className="badge badge-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 gap-1 py-1 px-1.5 ml-1 transition-all cursor-pointer font-medium shrink-0"
+                                  title="Abrir archivo y enfocar marcador"
+                                >
+                                  <MapPinIcon className="size-2.5" />
+                                  <span>Pin {item.pageNumber > 1 ? `(Pág. ${item.pageNumber})` : ""}</span>
+                                </button>
+                              )}
+
+                              {/* Badge con enlace directo para reproducir la video nota */}
+                              {item.videoNoteId && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    handleOpenVideoNoteFromChecklist(item.videoNoteId);
+                                  }}
+                                  className="badge badge-xs bg-error/15 hover:bg-error/25 text-error border border-error/30 gap-1 py-1 px-1.5 ml-1 transition-all cursor-pointer font-medium shrink-0"
+                                  title="Reproducir Video Nota"
+                                >
+                                  <VideoIcon className="size-2.5" />
+                                  <span>Video Nota</span>
+                                </button>
+                              )}
+                            </label>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <ChecklistAssigneePicker
+                                users={accounts}
+                                value={item.assignee || ""}
+                                currentUserName={currentUser?.name || ""}
+                                onChange={(newAssignee) =>
+                                  handleAssignChecklistItem(item.id, newAssignee)
+                                }
+                              />
+
+                              <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingChecklistId(item.id);
+                                    setEditingChecklistTitle(item.title);
+                                  }}
+                                  className="text-base-content/40 hover:text-primary transition-colors p-1"
+                                  title="Editar elemento"
+                                >
+                                  <PencilIcon className="size-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteChecklistItem(item.id)}
+                                  className="text-base-content/40 hover:text-error transition-colors p-1"
+                                  title="Eliminar elemento"
+                                >
+                                  <Trash2Icon className="size-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {displayedChecklist.length > 4 && (
@@ -1294,14 +1497,21 @@ const NoteDetailPage = () => {
                 )}
 
                 {/* Add Item Form */}
-                <form onSubmit={handleAddChecklistItem} className="pt-1 flex items-center gap-2">
+                <form onSubmit={handleAddChecklistItem} className="pt-1 flex items-center gap-2 flex-wrap sm:flex-nowrap">
                   <input
                     id="add-checklist-input"
                     type="text"
-                    className="flex-1 bg-base-200 border border-base-content/10 text-sm text-base-content rounded-lg px-3 py-2 focus:border-primary focus:outline-none placeholder:text-base-content/40"
+                    className="flex-1 min-w-[180px] bg-base-200 border border-base-content/10 text-sm text-base-content rounded-lg px-3 py-2 focus:border-primary focus:outline-none placeholder:text-base-content/40"
                     placeholder="Escribe un nuevo elemento..."
                     value={newChecklistTitle}
                     onChange={(e) => setNewChecklistTitle(e.target.value)}
+                  />
+                  <ChecklistAssigneePicker
+                    variant="input"
+                    users={accounts}
+                    value={newChecklistAssignee}
+                    currentUserName={currentUser?.name || ""}
+                    onChange={setNewChecklistAssignee}
                   />
                   <button
                     type="submit"

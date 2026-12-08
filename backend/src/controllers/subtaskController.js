@@ -69,13 +69,16 @@ export const createSubtask = async (req, res) => {
     });
 
     await subtask.save();
+    await subtask.populate("assignedTo", "name email color");
 
     // Automatically sync pin as an item in parent Note's checklist
     const checklistItemId = subtask._id.toString();
+    const assignedName = subtask.assignedTo?.name || "";
     const checklistItem = {
       id: checklistItemId,
       title: subtask.title,
       completed: subtask.status === "completed",
+      assignee: assignedName,
       subtaskId: subtask._id,
       fileId: subtask.marker?.fileId || null,
       pageNumber: subtask.marker?.pageNumber || 1,
@@ -87,6 +90,7 @@ export const createSubtask = async (req, res) => {
     const actor = req.user?.name || "Usuario";
     const actId = generateActivityId();
     const now = new Date();
+    const assigneeInfo = assignedName ? ` (responsable: ${assignedName})` : "";
 
     await Note.findByIdAndUpdate(note._id, {
       $push: {
@@ -94,7 +98,7 @@ export const createSubtask = async (req, res) => {
         activities: {
           id: actId,
           type: "action",
-          text: `${actor} creó el marcador visual "${subtask.title}"`,
+          text: `${actor} creó el marcador visual "${subtask.title}"${assigneeInfo}`,
           user: actor,
           createdAt: now,
         },
@@ -107,15 +111,13 @@ export const createSubtask = async (req, res) => {
         buildProjectTaskActivity({
           note,
           user: actor,
-          text: `Creó el marcador visual "${subtask.title}"`,
+          text: `Creó el marcador visual "${subtask.title}"${assigneeInfo}`,
           type: "task_action",
           sourceActivityId: actId,
           createdAt: now,
         })
       );
     }
-
-    await subtask.populate("assignedTo", "name email color");
 
     res.status(201).json({
       message: "Subtarea creada y agregada al checklist exitosamente",
@@ -214,8 +216,10 @@ export const updateSubtask = async (req, res) => {
     }
 
     await subtask.save();
+    await subtask.populate("assignedTo", "name email color");
+    await subtask.populate("comments.user", "name email color");
 
-    // Sincronizar título y estado en el checklist de la Note padre
+    // Sincronizar título, responsable y estado en el checklist de la Note padre
     await Note.updateOne(
       {
         _id: subtask.parentTaskId,
@@ -229,12 +233,10 @@ export const updateSubtask = async (req, res) => {
         $set: {
           "checklist.$.title": subtask.title,
           "checklist.$.completed": subtask.status === "completed",
+          "checklist.$.assignee": subtask.assignedTo?.name || "",
         },
       }
     );
-
-    await subtask.populate("assignedTo", "name email color");
-    await subtask.populate("comments.user", "name email color");
 
     if (status !== undefined && status !== oldStatus) {
       const parentNote = await Note.findById(subtask.parentTaskId);
