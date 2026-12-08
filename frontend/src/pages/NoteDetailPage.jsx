@@ -854,14 +854,47 @@ const NoteDetailPage = () => {
 
                 <button
                   type="button"
-                  className="btn btn-xs sm:btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content gap-1.5 rounded-lg"
+                  className={`btn btn-xs sm:btn-sm gap-1.5 rounded-lg transition-colors ${
+                    totalCount > 0
+                      ? completedCount === totalCount
+                        ? "bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-base-content"
+                        : "bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/50 text-base-content"
+                      : "bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content"
+                  }`}
                   onClick={() => {
                     const el = document.getElementById("add-checklist-input");
-                    if (el) el.focus();
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth", block: "center" });
+                      el.focus();
+                    }
                   }}
+                  title={
+                    totalCount > 0
+                      ? completedCount === totalCount
+                        ? `Checklist completado (${completedCount}/${totalCount})`
+                        : `${completedCount} de ${totalCount} completados (${totalCount - completedCount} pendientes)`
+                      : "Agregar elementos al checklist"
+                  }
                 >
-                  <CheckSquareIcon className="size-4" />
+                  <CheckSquareIcon
+                    className={`size-4 ${
+                      totalCount > 0
+                        ? completedCount === totalCount
+                          ? "text-emerald-500"
+                          : "text-orange-500"
+                        : ""
+                    }`}
+                  />
                   <span>Checklist</span>
+                  {totalCount > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold leading-none text-white shadow-2xs ${
+                        completedCount === totalCount ? "bg-emerald-500" : "bg-orange-500"
+                      }`}
+                    >
+                      {completedCount}/{totalCount}
+                    </span>
+                  )}
                 </button>
 
                 {/* Assign member dropdown button */}
