@@ -24,7 +24,7 @@ import {
 
 // Toolbar component
 const Toolbar = ({ editor, compact }) => {
-  if (!editor) return null;
+  if (!editor || editor.isDestroyed) return null;
 
   return (
     <div className={`bg-base-200/80 px-3 py-1.5 border-b border-base-content/15 flex flex-wrap items-center gap-1 ${compact ? 'hidden' : ''}`}>
@@ -150,6 +150,7 @@ const MarkdownEditor = ({
   }, [users]);
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         link: false,
@@ -182,15 +183,22 @@ const MarkdownEditor = ({
       },
     },
     onUpdate: ({ editor }) => {
+      if (editor.isDestroyed) return;
       // Serialize content back to Markdown
-      const markdown = editor.storage.markdown.getMarkdown();
-      onChange(markdown);
+      const getMarkdown = editor.storage?.markdown?.getMarkdown;
+      if (typeof getMarkdown === "function") {
+        onChange(getMarkdown());
+      }
     },
   });
 
   // Update editor content if value changes externally (e.g. initialization delay)
   useEffect(() => {
-    if (editor && value !== editor.storage.markdown.getMarkdown()) {
+    if (!editor || editor.isDestroyed) return;
+    const getMarkdown = editor.storage?.markdown?.getMarkdown;
+    if (typeof getMarkdown !== "function") return;
+
+    if (value !== getMarkdown()) {
       // We only update if the external value differs from the editor's markdown,
       // avoiding cursor jumps when typing.
       if (value !== undefined) {
@@ -199,10 +207,12 @@ const MarkdownEditor = ({
     }
   }, [value, editor]);
 
+  const activeEditor = editor && !editor.isDestroyed ? editor : null;
+
   return (
     <div className={`border border-base-content/20 rounded-xl overflow-hidden bg-base-100 shadow-2xs transition-all focus-within:border-primary/60 ${className}`}>
-      <Toolbar editor={editor} compact={compactToolbar} />
-      <EditorContent editor={editor} />
+      <Toolbar editor={activeEditor} compact={compactToolbar} />
+      <EditorContent editor={activeEditor} />
 
       {/* Footer hint */}
       {!hideFooter && (
