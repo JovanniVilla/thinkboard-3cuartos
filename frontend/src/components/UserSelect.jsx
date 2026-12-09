@@ -63,7 +63,7 @@ const UserSelect = ({
 
   const hasAssigned = Boolean(value && value !== "Sin asignar");
   const displayName = typeof selected === "string" ? selected : (selected?.name || (hasAssigned ? value : ""));
-  const displayColor = typeof selected === "object" ? selected?.color : "#0284c7";
+  const displayColor = typeof selected === "object" ? selected?.color : "#712AE2";
 
   // Close on outside click and reset search (only while open to avoid interfering with other popovers)
   useEffect(() => {
@@ -149,8 +149,8 @@ const UserSelect = ({
           {hasAssigned ? (
             <>
               <span
-                className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm flex-shrink-0"
-                style={{ backgroundColor: displayColor || "#0284c7" }}
+                className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
+                style={{ backgroundColor: displayColor || "#712AE2" }}
               >
                 {getInitials(displayName)}
               </span>
@@ -166,37 +166,37 @@ const UserSelect = ({
       ) : variant === "table" ? (
         <button
           type="button"
-          className="flex items-center gap-2 max-w-full hover:bg-base-200/80 px-1.5 py-1 rounded-lg transition-colors cursor-pointer text-left"
+          className="flex items-center gap-2 max-w-full hover:bg-surface-low px-1.5 py-1 rounded-md transition-colors duration-120 cursor-pointer text-left"
           onClick={handleToggle}
           title={hasAssigned ? `Asignado a: ${displayName}` : "Sin asignar"}
         >
           {hasAssigned ? (
             <span
-              className="w-6 h-6 rounded-full flex items-center justify-center font-bold text-white text-[10px] shadow-sm shrink-0"
-              style={{ backgroundColor: displayColor || "#0284c7" }}
+              className="w-6 h-6 rounded-full flex items-center justify-center font-bold text-white text-[10px] shrink-0"
+              style={{ backgroundColor: displayColor || "#712AE2" }}
             >
               {getInitials(displayName)}
             </span>
           ) : (
-            <span className="w-6 h-6 rounded-full bg-base-300 flex items-center justify-center text-base-content/40 shrink-0">
+            <span className="w-6 h-6 rounded-full bg-surface-high flex items-center justify-center text-outline-strong shrink-0">
               <UserIcon className="size-3.5" />
             </span>
           )}
-          <span className="truncate text-xs font-medium text-base-content/80 max-w-[120px]">
+          <span className="truncate text-[13px] font-medium text-base-content max-w-[125px]">
             {hasAssigned ? displayName : "Sin asignar"}
           </span>
         </button>
       ) : (
         <button
           type="button"
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border border-base-content/20 bg-base-100 hover:border-base-content/40 transition-colors text-sm cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md border border-outline-subtle bg-base-100 hover:border-primary/50 transition-colors duration-120 text-sm cursor-pointer"
           onClick={handleToggle}
         >
           {hasAssigned ? (
             <div className="flex items-center gap-2 truncate">
               <span
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
-                style={{ backgroundColor: displayColor || "#0284c7" }}
+                style={{ backgroundColor: displayColor || "#712AE2" }}
               >
                 {getInitials(displayName)}
               </span>
@@ -326,8 +326,8 @@ const UserSelect = ({
                     onClick={() => handleSelect(name)}
                   >
                     <span
-                      className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm flex-shrink-0"
-                      style={{ backgroundColor: color || "#0284c7" }}
+                      className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0"
+                      style={{ backgroundColor: color || "#712AE2" }}
                     >
                       {getInitials(name)}
                     </span>

@@ -62,12 +62,12 @@ const App = () => {
   }, []);
 
   return (
-    <div className="relative h-full w-full min-h-screen">
+    <div className="relative h-full w-full min-h-screen bg-canvas text-base-content">
       <div
-        className={`absolute inset-0 -z-10 h-full w-full items-center px-5 py-24 transition-all duration-500 ${
+        className={`fixed inset-0 -z-10 pointer-events-none transition-colors duration-200 ${
           theme === "light"
-            ? "[background:radial-gradient(125%_125%_at_50%_10%,#ffffff_60%,#00FF9D15_100%)]"
-            : "[background:radial-gradient(125%_125%_at_50%_10%,#000000_60%,#00FF9D40_100%)]"
+            ? "bg-[#FAF8FF]"
+            : "bg-[#11131B]"
         }`}
       />
       <RouteErrorBoundary>

@@ -25,6 +25,8 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
+import { useTheme } from "../lib/ThemeContext";
+import { getPillStyle, getStatusPill, getPriorityPill, getValuePill } from "../lib/colorUtils";
 import { useStatuses } from "../lib/useStatuses";
 import { useAccounts } from "../lib/useAccounts";
 import { usePriorities } from "../lib/usePriorities";
@@ -127,6 +129,7 @@ const NoteDetailPage = () => {
   const { values } = useValues();
   const accountsList = accounts.map((acc) => acc.name);
   const { user: currentUser } = useAuth();
+  const { isDark } = useTheme();
   const { activeNoteEntry, pauseNoteTimer } = useTimeTracking();
 
   const navigate = useNavigate();
@@ -547,24 +550,32 @@ const NoteDetailPage = () => {
       onClick={handleBackdropClick}
     >
       {/* Card Detail Modal Window Container */}
-      <div className="w-full max-w-5xl bg-base-100 border border-base-content/10 rounded-2xl shadow-2xl overflow-hidden mt-2 mb-4 flex-shrink-0" onClick={e => e.stopPropagation()}>
+      <div className="w-full max-w-5xl bg-base-100 border border-outline-subtle rounded-xl shadow-2xl overflow-hidden mt-2 mb-4 flex-shrink-0" onClick={e => e.stopPropagation()}>
         {/* Header Bar */}
-        <div className="flex items-start justify-between px-3 py-2 border-b border-base-content/10 bg-base-100 gap-2">
+        <div className="flex items-start justify-between px-3.5 py-2.5 border-b border-outline-subtle bg-surface-low/60 gap-2">
 
           {/* Main Group: Status, Priority, ID, and other tools (wraps internally) */}
-          <div className="flex flex-1 items-center gap-2 flex-wrap text-base-content/60">
+          <div className="flex flex-1 items-center gap-2 flex-wrap text-on-surface-variant">
             {/* Status Dropdown Pill */}
             <div className={`dropdown popover-container ${activePopover === 'status' ? 'dropdown-open' : ''}`}>
-              <div
-                onClick={() => setActivePopover(activePopover === 'status' ? null : 'status')}
-                className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap"
-              >
-                <span>{currentStatus}</span>
-                <ChevronDownIcon className="size-4 text-base-content/60 flex-shrink-0" />
-              </div>
+              {(() => {
+                const stObj = statuses.find((s) => s.name === currentStatus);
+                const pill = getStatusPill(currentStatus, stObj?.color, isDark);
+                return (
+                  <div
+                    onClick={() => setActivePopover(activePopover === 'status' ? null : 'status')}
+                    className="h-8 inline-flex items-center font-semibold text-xs gap-1.5 rounded-full border cursor-pointer px-3 flex-nowrap whitespace-nowrap hover:brightness-95 transition-all duration-120"
+                    style={pill.style}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: pill.dotColor }} />
+                    <span>{currentStatus}</span>
+                    <ChevronDownIcon className="size-3.5 opacity-75 flex-shrink-0" />
+                  </div>
+                );
+              })()}
               <ul
                 tabIndex={0}
-                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-xl w-48 max-h-64 overflow-y-auto flex-nowrap border border-base-content/10 z-50 mt-1"
+                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-lg w-48 max-h-64 overflow-y-auto flex-nowrap border border-outline-subtle z-50 mt-1"
               >
                 {statuses.map((st) => (
                   <li key={st._id}>
@@ -576,13 +587,13 @@ const NoteDetailPage = () => {
                         handleSaveNote({ status: st.name });
                         setActivePopover(null);
                       }}
-                      className={`text-sm py-2 rounded-lg font-medium flex items-center justify-between ${currentStatus === st.name ? "bg-primary/20 text-primary font-bold" : "text-base-content"
+                      className={`text-sm py-2 rounded-md font-medium flex items-center justify-between ${currentStatus === st.name ? "bg-primary-tint text-on-primary-tint font-bold" : "text-base-content"
                         }`}
                     >
                       <span className="flex items-center gap-2">
                         <span
                           className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: st.color || "#6B7280" }}
+                          style={{ backgroundColor: st.color || "#747686" }}
                         />
                         {st.name}
                       </span>
@@ -594,24 +605,24 @@ const NoteDetailPage = () => {
 
             {/* Priority Dropdown Pill */}
             <div className={`dropdown popover-container ${activePopover === 'priority' ? 'dropdown-open' : ''}`}>
-              <div
-                onClick={() => setActivePopover(activePopover === 'priority' ? null : 'priority')}
-                className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap"
-              >
-                {(() => {
-                  const currentPriority = (priorities || []).find(p => p.name === note.priority);
-                  return (
-                    <>
-                      <ZapIcon className="size-4 flex-shrink-0" style={{ color: currentPriority?.color || "#6B7280" }} />
-                      <span>{note.priority || "Media"}</span>
-                    </>
-                  );
-                })()}
-                <ChevronDownIcon className="size-4 text-base-content/60 flex-shrink-0" />
-              </div>
+              {(() => {
+                const currentPriority = (priorities || []).find(p => p.name === note.priority);
+                const pill = getPriorityPill(note.priority || "Media", currentPriority?.color, isDark);
+                return (
+                  <div
+                    onClick={() => setActivePopover(activePopover === 'priority' ? null : 'priority')}
+                    className="h-8 inline-flex items-center font-semibold text-xs gap-1.5 rounded-full border cursor-pointer px-3 flex-nowrap whitespace-nowrap hover:brightness-95 transition-all duration-120"
+                    style={pill.style}
+                  >
+                    <ZapIcon className="size-3.5 flex-shrink-0" style={{ color: pill.dotColor }} />
+                    <span>{note.priority || "Media"}</span>
+                    <ChevronDownIcon className="size-3.5 opacity-75 flex-shrink-0" />
+                  </div>
+                );
+              })()}
               <ul
                 tabIndex={0}
-                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-xl w-48 max-h-64 overflow-y-auto flex-nowrap border border-base-content/10 z-50 mt-1"
+                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-lg w-48 max-h-64 overflow-y-auto flex-nowrap border border-outline-subtle z-50 mt-1"
               >
                 {(priorities || []).map((p) => (
                   <li key={p._id}>
@@ -623,7 +634,7 @@ const NoteDetailPage = () => {
                         handleSaveNote({ priority: p.name });
                         setActivePopover(null);
                       }}
-                      className={`text-sm py-2 rounded-lg font-medium flex items-center justify-between ${note.priority === p.name ? "bg-primary/20 text-primary font-bold" : "text-base-content"
+                      className={`text-sm py-2 rounded-md font-medium flex items-center justify-between ${note.priority === p.name ? "bg-primary-tint text-on-primary-tint font-bold" : "text-base-content"
                         }`}
                     >
                       <span className="flex items-center gap-2">
@@ -638,25 +649,25 @@ const NoteDetailPage = () => {
 
             {/* Value Dropdown Pill */}
             <div className={`dropdown popover-container ${activePopover === 'value' ? 'dropdown-open' : ''}`}>
-              <div
-                onClick={() => setActivePopover(activePopover === 'value' ? null : 'value')}
-                className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap"
-                title="Valor que agrega al proyecto"
-              >
-                {(() => {
-                  const currentValue = (values || []).find(v => v.name === (note.value || "Medio"));
-                  return (
-                    <>
-                      <TrendingUpIcon className="size-4 flex-shrink-0" style={{ color: currentValue?.color || "#3B82F6" }} />
-                      <span>{note.value || "Medio"}</span>
-                    </>
-                  );
-                })()}
-                <ChevronDownIcon className="size-4 text-base-content/60 flex-shrink-0" />
-              </div>
+              {(() => {
+                const currentValue = (values || []).find(v => v.name === (note.value || "Medio"));
+                const pill = getValuePill(note.value || "Medio", currentValue?.color, isDark);
+                return (
+                  <div
+                    onClick={() => setActivePopover(activePopover === 'value' ? null : 'value')}
+                    className="h-8 inline-flex items-center font-semibold text-xs gap-1.5 rounded-full border cursor-pointer px-3 flex-nowrap whitespace-nowrap hover:brightness-95 transition-all duration-120"
+                    style={pill.style}
+                    title="Valor que agrega al proyecto"
+                  >
+                    <TrendingUpIcon className="size-3.5 flex-shrink-0" style={{ color: pill.dotColor }} />
+                    <span>{note.value || "Medio"}</span>
+                    <ChevronDownIcon className="size-3.5 opacity-75 flex-shrink-0" />
+                  </div>
+                );
+              })()}
               <ul
                 tabIndex={0}
-                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-xl w-48 max-h-64 overflow-y-auto flex-nowrap border border-base-content/10 z-50 mt-1"
+                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-lg w-48 max-h-64 overflow-y-auto flex-nowrap border border-outline-subtle z-50 mt-1"
               >
                 {(values || []).map((v) => (
                   <li key={v._id}>
@@ -668,8 +679,8 @@ const NoteDetailPage = () => {
                         handleSaveNote({ value: v.name });
                         setActivePopover(null);
                       }}
-                      className={`text-sm py-2 rounded-lg font-medium flex items-center justify-between ${
-                        (note.value || "Medio") === v.name ? "bg-primary/20 text-primary font-bold" : "text-base-content"
+                      className={`text-sm py-2 rounded-md font-medium flex items-center justify-between ${
+                        (note.value || "Medio") === v.name ? "bg-primary-tint text-on-primary-tint font-bold" : "text-base-content"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -684,24 +695,24 @@ const NoteDetailPage = () => {
 
             {/* Project Dropdown Pill */}
             <div className={`dropdown popover-container ${activePopover === 'project' ? 'dropdown-open' : ''}`}>
-              <div
-                onClick={() => setActivePopover(activePopover === 'project' ? null : 'project')}
-                className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap"
-              >
-                {(() => {
-                  const currentProject = (projects || []).find(p => p._id === note.project);
-                  return (
-                    <>
-                      <FolderKeyIcon className="size-4 flex-shrink-0" style={{ color: currentProject?.color || "#6B7280" }} />
-                      <span>{currentProject?.name || "Sin proyecto"}</span>
-                    </>
-                  );
-                })()}
-                <ChevronDownIcon className="size-4 text-base-content/60 flex-shrink-0" />
-              </div>
+              {(() => {
+                const currentProject = (projects || []).find(p => p._id === note.project);
+                const pill = getPillStyle(currentProject?.color, isDark);
+                return (
+                  <div
+                    onClick={() => setActivePopover(activePopover === 'project' ? null : 'project')}
+                    className="h-8 inline-flex items-center font-semibold text-xs gap-1.5 rounded-full border cursor-pointer px-3 flex-nowrap whitespace-nowrap hover:brightness-95 transition-all duration-120"
+                    style={pill.style}
+                  >
+                    <FolderKeyIcon className="size-3.5 flex-shrink-0" style={{ color: pill.dotColor }} />
+                    <span>{currentProject?.name || "Sin proyecto"}</span>
+                    <ChevronDownIcon className="size-3.5 opacity-75 flex-shrink-0" />
+                  </div>
+                );
+              })()}
               <ul
                 tabIndex={0}
-                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-xl w-60 max-h-64 overflow-y-auto flex-nowrap border border-base-content/10 z-50 mt-1"
+                className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-lg w-60 max-h-64 overflow-y-auto flex-nowrap border border-outline-subtle z-50 mt-1"
               >
                 <li>
                   <button
@@ -712,10 +723,10 @@ const NoteDetailPage = () => {
                       handleSaveNote({ project: "" });
                       setActivePopover(null);
                     }}
-                    className={`text-sm py-2 rounded-lg font-medium flex items-center gap-2 ${!note.project ? "bg-primary/20 text-primary font-bold" : "text-base-content"
+                    className={`text-sm py-2 rounded-md font-medium flex items-center gap-2 ${!note.project ? "bg-primary-tint text-on-primary-tint font-bold" : "text-base-content"
                       }`}
                   >
-                    <FolderKeyIcon className="size-4 text-base-content/60 flex-shrink-0" />
+                    <FolderKeyIcon className="size-4 text-outline-strong flex-shrink-0" />
                     Sin proyecto
                   </button>
                 </li>
@@ -729,7 +740,7 @@ const NoteDetailPage = () => {
                         handleSaveNote({ project: p._id });
                         setActivePopover(null);
                       }}
-                      className={`text-sm py-2 rounded-lg font-medium flex items-center justify-between ${note.project === p._id ? "bg-primary/20 text-primary font-bold" : "text-base-content"
+                      className={`text-sm py-2 rounded-md font-medium flex items-center justify-between ${note.project === p._id ? "bg-primary-tint text-on-primary-tint font-bold" : "text-base-content"
                         }`}
                     >
                       <span className="flex items-center gap-2 text-left">
@@ -748,14 +759,14 @@ const NoteDetailPage = () => {
               {note.projectKeyId ? (
                 <>
                   <span
-                    className="badge bg-primary/20 text-primary border border-primary/30 font-mono font-bold text-xs px-2.5 py-1 whitespace-nowrap shadow-xs"
+                    className="inline-flex items-center rounded-full bg-primary-tint text-on-primary-tint border border-primary/25 tb-tabular font-semibold text-xs px-2.5 py-0.5 whitespace-nowrap"
                     title="ID de Tarea en el Proyecto"
                   >
                     {note.projectKeyId}
                   </span>
                   {note.globalKeyId && (
                     <span
-                      className="badge bg-base-200/80 text-base-content/70 border border-base-content/15 font-mono text-[11px] px-2 py-0.5 whitespace-nowrap"
+                      className="inline-flex items-center rounded-full bg-surface-mid text-on-surface-variant border border-outline-subtle tb-tabular text-[11px] font-medium px-2 py-0.5 whitespace-nowrap"
                       title="ID Global de Tarea en el Tablero"
                     >
                       Global: {note.globalKeyId}
@@ -765,7 +776,7 @@ const NoteDetailPage = () => {
               ) : (
                 (note.globalKeyId || note.keyId) && (
                   <span
-                    className="badge bg-primary/20 text-primary border border-primary/30 font-mono font-bold text-xs px-2.5 py-1 whitespace-nowrap shadow-xs"
+                    className="inline-flex items-center rounded-full bg-primary-tint text-on-primary-tint border border-primary/25 tb-tabular font-semibold text-xs px-2.5 py-0.5 whitespace-nowrap"
                     title="ID Global de Tarea"
                   >
                     {note.globalKeyId || note.keyId}

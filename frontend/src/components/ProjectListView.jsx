@@ -3,6 +3,8 @@ import { useNavigate } from "react-router";
 import { PenIcon, Trash2Icon, LinkIcon, FolderIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon, UserIcon } from "lucide-react";
 import { isTaskCompleted } from "../lib/utils";
 import { useAuth } from "../lib/AuthContext";
+import { useTheme } from "../lib/ThemeContext";
+import { getStatusPill } from "../lib/colorUtils";
 
 const getInitials = (name = "") => {
   if (!name || name === "Sin asignar") return "?";
@@ -12,6 +14,7 @@ const getInitials = (name = "") => {
 const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [], canManageProjects, openEditModal, handleDelete, onFilterByType }) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
+  const { isDark } = useTheme();
 
   const getUserColor = (userName) => {
     if (!userName || userName === "Sin asignar") return null;
@@ -84,34 +87,35 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [
   };
 
   return (
-    <div className="bg-base-100 rounded-2xl border border-base-content/10 shadow-sm overflow-hidden">
+    <div className="bg-base-100 rounded-lg border border-outline-subtle overflow-hidden">
       <div className="overflow-x-auto">
         <table className="table w-full">
           <thead>
-            <tr className="bg-base-200/50 text-base-content/60 text-xs">
-              <th className="font-semibold py-4 w-4"></th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('name')}>
+            <tr className="bg-surface-low text-on-surface-variant text-[11px] uppercase tracking-[0.06em] border-b border-outline-subtle">
+              <th className="font-bold py-3 w-4"></th>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'name' ? 'text-primary' : ''}`} onClick={() => requestSort('name')}>
                 Proyecto {getSortIcon('name')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('status')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'status' ? 'text-primary' : ''}`} onClick={() => requestSort('status')}>
                 Estado {getSortIcon('status')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('assignedTo')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'assignedTo' ? 'text-primary' : ''}`} onClick={() => requestSort('assignedTo')}>
                 Responsable {getSortIcon('assignedTo')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('startDate')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'startDate' ? 'text-primary' : ''}`} onClick={() => requestSort('startDate')}>
                 Fechas {getSortIcon('startDate')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('progress')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'progress' ? 'text-primary' : ''}`} onClick={() => requestSort('progress')}>
                 Progreso {getSortIcon('progress')}
               </th>
-              <th className="font-semibold py-4">Enlaces</th>
-              {canManageProjects && <th className="font-semibold py-4 text-right">Acciones</th>}
+              <th className="font-bold py-3">Enlaces</th>
+              {canManageProjects && <th className="font-bold py-3 text-right">Acciones</th>}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-surface-high">
             {sortedProjects.map((project) => {
               const statusColor = getStatusColor(project.status);
+              const statusPill = getStatusPill(project.status || "En planeación", statusColor, isDark);
               const totalTasks = project.taskCount || 0;
               const completedTasks = project.noteStatuses ? project.noteStatuses.filter(s => isTaskCompleted(s, doneStatuses)).length : 0;
               const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
@@ -119,21 +123,21 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [
               return (
                 <tr 
                   key={project._id} 
-                  className="hover:bg-base-200/50 cursor-pointer transition-colors group"
+                  className="hover:bg-surface-low/70 cursor-pointer transition-colors duration-120 group"
                   onClick={() => navigate(`/projects/${project._id}`)}
                 >
                   <td className="p-0 pl-2">
-                    <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: project.color || "#3B82F6" }} />
+                    <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: project.color || "#0037B0" }} />
                   </td>
                   <td>
-                    <div className="font-bold text-sm text-base-content">{project.name}</div>
+                    <div className="font-semibold text-sm text-base-content">{project.name}</div>
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onFilterByType?.(project.projectType || "General");
                       }}
-                      className="text-xs text-base-content/50 hover:text-primary hover:underline truncate max-w-xs text-left block transition-colors"
+                      className="text-xs text-on-surface-variant hover:text-primary hover:underline truncate max-w-xs text-left block transition-colors duration-120"
                       title={`Filtrar por tipo: ${project.projectType || "General"}`}
                     >
                       {project.projectType || "General"}
@@ -141,9 +145,10 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [
                   </td>
                   <td>
                     <div 
-                      className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase inline-block whitespace-nowrap"
-                      style={{ backgroundColor: statusColor + '15', color: statusColor, border: `1px solid ${statusColor}30` }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap"
+                      style={statusPill.style}
                     >
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusPill.dotColor }} />
                       {project.status || "En planeación"}
                     </div>
                   </td>

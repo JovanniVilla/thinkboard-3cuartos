@@ -2,6 +2,175 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =============================================
+   ThinkBoard Cobalt & Violet Design Tokens
+   ============================================= */
+:root,
+[data-theme="light"] {
+  --tb-primary: #0037B0;
+  --tb-on-primary: #FFFFFF;
+  --tb-primary-container: #1D4ED8;
+  --tb-on-primary-container: #FFFFFF;
+  --tb-primary-tint: #DCE1FF;
+  --tb-on-primary-tint: #002682;
+
+  --tb-secondary: #712AE2;
+  --tb-on-secondary: #FFFFFF;
+  --tb-secondary-container: #8A4CFC;
+  --tb-on-secondary-container: #FFFFFF;
+  --tb-secondary-tint: #F3E8FF;
+  --tb-on-secondary-tint: #4C1D95;
+
+  --tb-tertiary: #006855;
+  --tb-on-tertiary: #FFFFFF;
+  --tb-tertiary-container: #00836C;
+  --tb-on-tertiary-container: #FFFFFF;
+  --tb-tertiary-tint: #CCFBF1;
+  --tb-on-tertiary-tint: #115E59;
+
+  --tb-error: #BA1A1A;
+  --tb-on-error: #FFFFFF;
+  --tb-error-container: #FFDAD6;
+  --tb-on-error-container: #93000A;
+
+  --tb-warning: #B45309;
+  --tb-on-warning: #FFFFFF;
+  --tb-warning-container: #FEF3C7;
+  --tb-on-warning-container: #78350F;
+
+  --tb-info: #0369A1;
+  --tb-on-info: #FFFFFF;
+  --tb-info-container: #E0F2FE;
+  --tb-on-info-container: #0C4A6E;
+
+  --tb-success: #047857;
+  --tb-on-success: #FFFFFF;
+  --tb-success-container: #D1FAE5;
+  --tb-on-success-container: #064E3B;
+
+  --tb-background: #FAF8FF;
+  --tb-on-background: #1A1B23;
+  --tb-surface: #FAF8FF;
+  --tb-surface-dim: #D9D9E5;
+  --tb-surface-bright: #FFFFFF;
+  --tb-surface-container-lowest: #FFFFFF;
+  --tb-surface-container-low: #F3F2FE;
+  --tb-surface-container: #EDEDF9;
+  --tb-surface-container-high: #E8E7F3;
+  --tb-surface-container-highest: #E2E1ED;
+  --tb-on-surface: #1A1B23;
+  --tb-surface-variant: #E0E1F4;
+  --tb-on-surface-variant: #434655;
+  --tb-outline: #747686;
+  --tb-outline-variant: #D5D6E6;
+  --tb-inverse-surface: #2E3039;
+  --tb-inverse-on-surface: #F0F0FB;
+  --tb-inverse-primary: #B7C4FF;
+}
+
+[data-theme="dark"] {
+  --tb-primary: #B7C4FF;
+  --tb-on-primary: #002682;
+  --tb-primary-container: #1D4ED8;
+  --tb-on-primary-container: #FFFFFF;
+  --tb-primary-tint: #001551;
+  --tb-on-primary-tint: #DCE1FF;
+
+  --tb-secondary: #D2BBFF;
+  --tb-on-secondary: #3F008E;
+  --tb-secondary-container: #6001D1;
+  --tb-on-secondary-container: #F3E8FF;
+  --tb-secondary-tint: #2E1065;
+  --tb-on-secondary-tint: #E9D5FF;
+
+  --tb-tertiary: #74D8BD;
+  --tb-on-tertiary: #00382D;
+  --tb-tertiary-container: #00836C;
+  --tb-on-tertiary-container: #FFFFFF;
+  --tb-tertiary-tint: #042F2E;
+  --tb-on-tertiary-tint: #CCFBF1;
+
+  --tb-error: #FFB4AB;
+  --tb-on-error: #690005;
+  --tb-error-container: #93000A;
+  --tb-on-error-container: #FFDAD6;
+
+  --tb-warning: #FBBF24;
+  --tb-on-warning: #78350F;
+  --tb-warning-container: #451A03;
+  --tb-on-warning-container: #FEF3C7;
+
+  --tb-info: #38BDF8;
+  --tb-on-info: #0C4A6E;
+  --tb-info-container: #082F49;
+  --tb-on-info-container: #E0F2FE;
+
+  --tb-success: #34D399;
+  --tb-on-success: #064E3B;
+  --tb-success-container: #022C22;
+  --tb-on-success-container: #D1FAE5;
+
+  --tb-background: #11131B;
+  --tb-on-background: #E2E1ED;
+  --tb-surface: #11131B;
+  --tb-surface-dim: #11131B;
+  --tb-surface-bright: #373942;
+  --tb-surface-container-lowest: #0C0E16;
+  --tb-surface-container-low: #1A1B23;
+  --tb-surface-container: #1E1F27;
+  --tb-surface-container-high: #282932;
+  --tb-surface-container-highest: #33343D;
+  --tb-on-surface: #E2E1ED;
+  --tb-surface-variant: #434655;
+  --tb-on-surface-variant: #C4C5D7;
+  --tb-outline: #8E90A0;
+  --tb-outline-variant: #434655;
+  --tb-inverse-surface: #E2E1ED;
+  --tb-inverse-on-surface: #2E3039;
+  --tb-inverse-primary: #2151DA;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--tb-background);
+    color: var(--tb-on-surface);
+    font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.tb-tabular {
+  font-family: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined crisp buttons & interactive surfaces */
+.btn-primary {
+  background-color: var(--tb-primary);
+  border-color: var(--tb-primary);
+  color: var(--tb-on-primary);
+  transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 120ms ease-out;
+}
+.btn-primary:hover {
+  background-color: var(--tb-primary-container);
+  border-color: var(--tb-primary-container);
+  color: var(--tb-on-primary-container);
+}
+
+.btn-secondary {
+  background-color: var(--tb-secondary);
+  border-color: var(--tb-secondary);
+  color: var(--tb-on-secondary);
+  transition: color 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out, transform 120ms ease-out;
+}
+.btn-secondary:hover {
+  background-color: var(--tb-secondary-container);
+  border-color: var(--tb-secondary-container);
+  color: var(--tb-on-secondary-container);
+}
+
 /* Tiptap Task List Styles */
 ul[data-type="taskList"] {
   list-style: none;

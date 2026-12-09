@@ -428,13 +428,13 @@ const HomePage = () => {
     });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden pb-4">
+    <div className="h-screen flex flex-col overflow-hidden pb-4 bg-canvas">
       <Navbar />
 
       {isRateLimited && <RateLimitedUI />}
 
-      <div className="flex-1 flex flex-col min-h-0 w-full px-2 sm:px-4 mt-2">
-        {loading && <div className="text-center text-primary py-10">Cargando tareas...</div>}
+      <div className="flex-1 flex flex-col min-h-0 w-full px-3 sm:px-6 mt-3">
+        {loading && <div className="text-center text-primary font-medium py-10">Cargando tareas...</div>}
 
         {notes.length === 0 && !isRateLimited && !loading && <NotesNotFound />}
 

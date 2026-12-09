@@ -34,30 +34,39 @@ const Navbar = () => {
   };
 
   return (
-    <header className="bg-base-300 border-b border-base-content/10 w-full">
-      <div className="w-full px-2.5 sm:px-6 md:px-8 py-2.5 sm:py-3.5">
-        <div className="flex items-center justify-between gap-1.5 sm:gap-4">
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <img src="/logo.png" alt="Logo" className="w-8 h-8 sm:w-10 sm:h-10 object-contain shrink-0" />
-            <h1 className="hidden sm:block text-2xl md:text-3xl font-bold text-primary font-mono tracking-tight truncate max-w-[180px] md:max-w-[300px]">{boardConfig?.projectName || "ThinkBoard"}</h1>
+    <header className="bg-base-100 border-b border-outline-subtle w-full sticky top-0 z-30">
+      <div className="w-full px-3 sm:px-6 py-2.5">
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+            <img src="/logo.png" alt="Logo" className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 rounded-md" />
+            <div className="hidden sm:flex items-baseline gap-2 min-w-0">
+              <h1 className="font-display text-[22px] md:text-[26px] leading-none font-bold text-primary tracking-[-0.02em] truncate max-w-[200px] md:max-w-[300px] group-hover:text-primary-container transition-colors duration-120">
+                {boardConfig?.projectName || "ThinkBoard"}
+              </h1>
+            </div>
           </Link>
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
 
             {user?.role !== "client" && (
-              <Link to={"/projects"} className="btn btn-ghost btn-circle btn-sm" title="Proyectos">
-                <FolderKeyIcon className="size-4 sm:size-5" />
+              <Link
+                to={"/projects"}
+                className="btn btn-ghost btn-sm btn-square rounded-md border border-outline-subtle bg-base-100 text-on-surface-variant hover:bg-base-200 hover:text-primary hover:border-primary/40 transition-all duration-120 ease-out"
+                title="Proyectos"
+              >
+                <FolderKeyIcon className="size-4" />
               </Link>
             )}
 
             <Link
               to={"/create"}
               state={{ returnTo: location.pathname + location.search }}
-              className="btn btn-primary btn-sm px-2.5 sm:px-3 gap-1.5"
+              className="btn btn-primary btn-sm h-8 min-h-8 rounded-md px-3 sm:px-3.5 gap-1.5 font-semibold text-[13px] tracking-[0.01em]"
               title="New Note"
             >
-              <PlusIcon className="size-4 sm:size-5" />
-              <span className="hidden sm:inline font-medium">New Note</span>
+              <PlusIcon className="size-4" />
+              <span className="hidden sm:inline">New Note</span>
             </Link>
 
             {/* Global Timer Widget */}
@@ -69,38 +78,42 @@ const Navbar = () => {
                 <div
                   tabIndex={0}
                   role="button"
-                  className="btn btn-ghost btn-sm p-0.5 sm:px-2 gap-2 rounded-full sm:rounded-lg"
+                  className="flex items-center gap-2 h-8 pl-1 pr-1 sm:pr-3 rounded-full border border-outline-subtle bg-base-100 hover:bg-base-200 hover:border-secondary/40 transition-colors duration-120 ease-out cursor-pointer"
                 >
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-base-content/10 flex items-center justify-center text-white font-bold text-xs shadow-sm shrink-0"
-                       style={{ backgroundColor: user.color || "#3B82F6" }}>
+                  <div
+                    className="w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-[11px] shrink-0"
+                    style={{ backgroundColor: user.color || "#712AE2" }}
+                  >
                     <span>{getInitials(user.name)}</span>
                   </div>
-                  <span className="hidden md:inline text-sm font-medium text-base-content/80 max-w-[120px] truncate">
+                  <span className="hidden md:inline text-[13px] font-semibold text-base-content max-w-[135px] truncate">
                     {user.name}
                   </span>
                 </div>
                 <ul
                   tabIndex={0}
-                  className="dropdown-content menu bg-base-100 border border-base-content/10 rounded-xl shadow-xl w-64 p-2 mt-2 z-50"
+                  className="dropdown-content menu bg-base-100 border border-outline-subtle rounded-lg shadow-lg w-64 p-2 mt-2 z-50"
                 >
                   {/* User info header */}
-                  <li className="pointer-events-none px-3 py-2 border-b border-base-content/10 mb-1">
+                  <li className="pointer-events-none px-3 py-2 border-b border-outline-subtle mb-1">
                     <div className="flex items-center gap-3 p-0 hover:bg-transparent">
-                      <div className="w-10 h-10 rounded-full border border-base-content/10 flex items-center justify-center shrink-0 text-white font-bold text-sm shadow-sm"
-                           style={{ backgroundColor: user.color || "#3B82F6" }}>
+                      <div
+                        className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-white font-bold text-xs"
+                        style={{ backgroundColor: user.color || "#712AE2" }}
+                      >
                         <span>{getInitials(user.name)}</span>
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-base-content truncate">{user.name}</p>
-                        <p className="text-xs text-base-content/50 truncate">{user.jobTitle || user.email}</p>
-                        <div className="flex items-center gap-1 mt-0.5">
+                        <p className="text-xs text-on-surface-variant truncate">{user.jobTitle || user.email}</p>
+                        <div className="flex items-center gap-1 mt-1">
                           {isAdmin ? (
-                            <span className="badge badge-primary badge-xs gap-1">
+                            <span className="badge badge-xs rounded-full bg-primary-tint text-on-primary-tint border-0 font-semibold gap-1 px-2 py-1">
                               <ShieldIcon className="size-2.5" />
                               Admin
                             </span>
                           ) : (
-                            <span className="badge badge-ghost badge-xs gap-1">
+                            <span className="badge badge-xs rounded-full bg-surface-mid text-on-surface-variant border-0 font-semibold gap-1 px-2 py-1">
                               <UserIcon className="size-2.5" />
                               Usuario
                             </span>
@@ -115,9 +128,9 @@ const Navbar = () => {
                     <Link
                       to="/profile"
                       onClick={() => document.activeElement?.blur()}
-                      className="text-base-content hover:bg-base-200 font-medium gap-2"
+                      className="text-base-content hover:bg-base-200 rounded-md font-medium gap-2 transition-colors duration-120"
                     >
-                      <UserRoundCogIcon className="size-4" />
+                      <UserRoundCogIcon className="size-4 text-primary" />
                       Configuración de perfil
                     </Link>
                   </li>
@@ -128,9 +141,9 @@ const Navbar = () => {
                       <Link
                         to="/board-settings"
                         onClick={() => document.activeElement?.blur()}
-                        className="text-base-content hover:bg-base-200 font-medium gap-2"
+                        className="text-base-content hover:bg-base-200 rounded-md font-medium gap-2 transition-colors duration-120"
                       >
-                        <SettingsIcon className="size-4" />
+                        <SettingsIcon className="size-4 text-secondary" />
                         Gestión del Tablero
                       </Link>
                     </li>
@@ -141,18 +154,18 @@ const Navbar = () => {
                     <Link
                       to="/projects"
                       onClick={() => document.activeElement?.blur()}
-                      className="text-base-content hover:bg-base-200 font-medium gap-2"
+                      className="text-base-content hover:bg-base-200 rounded-md font-medium gap-2 transition-colors duration-120"
                     >
-                      <FolderKeyIcon className="size-4" />
+                      <FolderKeyIcon className="size-4 text-accent" />
                       Proyectos
                     </Link>
                   </li>
 
                   {/* Logout */}
-                  <li className="border-t border-base-content/10 mt-1 pt-1">
+                  <li className="border-t border-outline-subtle mt-1 pt-1">
                     <button
                       onClick={handleLogout}
-                      className="text-error hover:bg-error/10 hover:text-error font-medium gap-2"
+                      className="text-error hover:bg-error/10 hover:text-error rounded-md font-medium gap-2 transition-colors duration-120"
                     >
                       <LogOutIcon className="size-4" />
                       Cerrar sesión

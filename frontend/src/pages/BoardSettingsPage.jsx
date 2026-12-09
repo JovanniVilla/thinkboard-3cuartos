@@ -44,9 +44,9 @@ import StorageManagementView from "../components/storage/StorageManagementView";
 import TimeTrackingAdminView from "../components/timetracking/TimeTrackingAdminView";
 
 const PRESET_COLORS = [
-  "#6B7280", "#EF4444", "#F97316", "#EAB308",
-  "#22C55E", "#10B981", "#06B6D4", "#3B82F6",
-  "#8B5CF6", "#EC4899", "#F43F5E", "#00FF9D",
+  "#0037B0", "#1D4ED8", "#712AE2", "#8A4CFC",
+  "#006855", "#047857", "#0369A1", "#06B6D4",
+  "#B45309", "#BA1A1A", "#EC4899", "#747686",
 ];
 
 // ─── Inline-edit row for Status / Priority ──────────────────────────────────

@@ -18,11 +18,13 @@ import {
   TrendingUpIcon,
 } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
+import { useTheme } from "../lib/ThemeContext";
 import { useLabels } from "../lib/useLabels";
 import { useTaskSizes } from "../lib/useTaskSizes";
 import { useTimeTracking } from "../lib/TimeTrackingContext";
 import { Link, useNavigate, useLocation } from "react-router";
 import { formatDate } from "../lib/utils";
+import { getPillStyle, getStatusPill, getPriorityPill, getValuePill } from "../lib/colorUtils";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import {
@@ -50,6 +52,7 @@ const NoteListView = ({
   highlightedNoteId,
 }) => {
   const { user, updatePreferences } = useAuth();
+  const { isDark } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { labels: boardLabels } = useLabels();
@@ -391,8 +394,8 @@ const NoteListView = ({
 
   if (notes.length === 0) {
     return (
-      <div className="bg-base-100 rounded-xl p-12 text-center border border-base-content/10">
-        <p className="text-base-content/60">No se encontraron tareas que coincidan con los filtros seleccionados.</p>
+      <div className="bg-base-100 rounded-lg p-12 text-center border border-outline-subtle">
+        <p className="text-on-surface-variant text-sm">No se encontraron tareas que coincidan con los filtros seleccionados.</p>
       </div>
     );
   }
@@ -405,7 +408,7 @@ const NoteListView = ({
 
     const baseTdProps = {
       key: colId,
-      className: `border-r border-base-content/5 p-3.5 align-middle ${col.responsiveClass || ""} ${
+      className: `px-3.5 py-2.5 align-middle border-b border-surface-high ${col.responsiveClass || ""} ${
         col.align === "right" ? "text-right" : ""
       }`,
       style: {
@@ -418,18 +421,18 @@ const NoteListView = ({
     switch (colId) {
       case "id":
         return (
-          <td {...baseTdProps} className={`${baseTdProps.className} font-medium text-base-content/70`}>
+          <td {...baseTdProps} className={`${baseTdProps.className} font-medium text-on-surface-variant`}>
             {note.projectKeyId ? (
               <div className="flex flex-col items-start gap-0.5">
                 <span
-                  className="badge badge-sm font-mono font-bold bg-primary/15 text-primary border border-primary/30 whitespace-nowrap"
+                  className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] tb-tabular font-semibold bg-primary-tint text-on-primary-tint border border-primary/20 whitespace-nowrap"
                   title="ID de Proyecto"
                 >
                   {note.projectKeyId}
                 </span>
                 {note.globalKeyId && (
                   <span
-                    className="text-[10px] font-mono text-base-content/50 pl-0.5"
+                    className="text-[10px] tb-tabular text-outline-strong pl-1"
                     title={`ID Global: ${note.globalKeyId}`}
                   >
                     #{note.globalKeyId}
@@ -438,26 +441,26 @@ const NoteListView = ({
               </div>
             ) : note.globalKeyId || note.keyId ? (
               <span
-                className="badge badge-sm font-mono font-bold bg-primary/15 text-primary border border-primary/30 whitespace-nowrap"
+                className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] tb-tabular font-semibold bg-primary-tint text-on-primary-tint border border-primary/20 whitespace-nowrap"
                 title="ID Global de Tarea"
               >
                 {note.globalKeyId || note.keyId}
               </span>
             ) : (
-              <span className="text-xs text-base-content/40">-</span>
+              <span className="text-xs text-outline-strong">-</span>
             )}
           </td>
         );
 
       case "title":
         return (
-          <td {...baseTdProps} className={`${baseTdProps.className} font-semibold text-base-content`}>
-            <div className="flex items-start gap-2 min-w-0 pt-0.5 group/title">
+          <td {...baseTdProps} className={`${baseTdProps.className} font-semibold text-base-content text-[14px] leading-5`}>
+            <div className="flex items-start gap-2 min-w-0 group/title">
               {editingTitleId === note._id ? (
                 <div className="flex items-center gap-1 w-full" onClick={(e) => e.stopPropagation()}>
                   <input
                     type="text"
-                    className="input input-xs input-bordered w-full font-semibold"
+                    className="input input-xs input-bordered rounded-md border-primary w-full font-semibold"
                     value={editingTitleValue}
                     onChange={(e) => setEditingTitleValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -480,7 +483,7 @@ const NoteListView = ({
                   <Link
                     to={`/note/${note._id}`}
                     state={{ returnTo: location.pathname + location.search }}
-                    className="hover:text-primary transition-colors block break-words whitespace-normal flex-1"
+                    className="hover:text-primary transition-colors duration-120 block break-words whitespace-normal flex-1"
                     title={note.title}
                     onClick={(e) => e.stopPropagation()}
                   >
@@ -488,7 +491,7 @@ const NoteListView = ({
                   </Link>
                   <button
                     type="button"
-                    className="opacity-0 group-hover/title:opacity-100 transition-opacity p-0.5 text-base-content/50 hover:text-primary shrink-0"
+                    className="opacity-0 group-hover/title:opacity-100 transition-opacity duration-120 p-0.5 text-outline-strong hover:text-primary shrink-0"
                     onClick={(e) => {
                       e.stopPropagation();
                       setEditingTitleId(note._id);
@@ -503,7 +506,7 @@ const NoteListView = ({
 
               {getMentionCount(note) > 0 && editingTitleId !== note._id && (
                 <div
-                  className="flex items-center gap-1 bg-primary text-primary-content text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm shrink-0"
+                  className="flex items-center gap-1 bg-secondary text-secondary-content text-[10px] tb-tabular font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   title={`Tienes ${getMentionCount(note)} mención(es)`}
                 >
                   <AtSignIcon className="size-3" />
@@ -513,7 +516,7 @@ const NoteListView = ({
 
               {getMyPendingChecklistCount(note) > 0 && editingTitleId !== note._id && (
                 <div
-                  className="flex items-center gap-1 bg-orange-500 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-2xs shrink-0"
+                  className="flex items-center gap-1 bg-[var(--tb-warning-container)] text-[var(--tb-on-warning-container)] border border-warning/30 text-[10px] tb-tabular font-bold px-1.5 py-0.5 rounded-full shrink-0"
                   title={`Tienes ${getMyPendingChecklistCount(note)} punto(s) de checklist pendiente(s) asignado(s) a ti`}
                 >
                   <ListChecksIcon className="size-3" />
@@ -524,10 +527,10 @@ const NoteListView = ({
               {activeNoteEntry &&
                 String(activeNoteEntry.noteId?._id || activeNoteEntry.noteId) === String(note._id) && (
                   <span
-                    className="badge badge-xs font-semibold bg-emerald-500/15 text-emerald-600 border border-emerald-500/30 gap-1 px-1.5 py-0.5 animate-pulse shrink-0"
+                    className="inline-flex items-center rounded-full text-[11px] font-semibold bg-[var(--tb-success-container)] text-[var(--tb-on-success-container)] border border-success/30 gap-1 px-2 py-0.5 animate-pulse shrink-0"
                     title="Esta tarea está registrando tiempo en este momento"
                   >
-                    <ClockIcon className="size-3 text-emerald-500" />
+                    <ClockIcon className="size-3 text-success" />
                     En curso
                   </span>
                 )}
@@ -552,14 +555,18 @@ const NoteListView = ({
           <td {...baseTdProps}>
             {totalChecklist > 0 ? (
               <div
-                className="flex items-center gap-1.5 text-xs font-medium text-base-content/75"
+                className={`flex items-center gap-1.5 text-[12px] tb-tabular font-semibold ${
+                  doneChecklist === totalChecklist
+                    ? "text-success"
+                    : "text-on-surface-variant"
+                }`}
                 title={`${doneChecklist} de ${totalChecklist} completados${participantsSummary}`}
               >
                 <ListChecksIcon
-                  className={`size-4 shrink-0 ${
+                  className={`size-3.5 shrink-0 ${
                     doneChecklist === totalChecklist
-                      ? "text-emerald-500"
-                      : "opacity-70"
+                      ? "text-success"
+                      : "text-outline-strong"
                   }`}
                 />
                 <span>
@@ -570,14 +577,14 @@ const NoteListView = ({
                     {participants.slice(0, 3).map((p) => (
                       <span
                         key={p.key}
-                        className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white ring-1 ring-base-100 shrink-0"
+                        className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-sans font-bold text-white ring-1 ring-base-100 shrink-0"
                         style={{ backgroundColor: p.color }}
                       >
                         {getInitials(p.name)}
                       </span>
                     ))}
                     {participants.length > 3 && (
-                      <span className="w-4 h-4 rounded-full bg-base-300 text-base-content/75 flex items-center justify-center text-[8px] font-semibold ring-1 ring-base-100 shrink-0">
+                      <span className="w-4 h-4 rounded-full bg-surface-high text-on-surface-variant flex items-center justify-center text-[8px] font-sans font-semibold ring-1 ring-base-100 shrink-0">
                         +{participants.length - 3}
                       </span>
                     )}
@@ -585,7 +592,7 @@ const NoteListView = ({
                 )}
               </div>
             ) : (
-              <span className="text-xs text-base-content/40">-</span>
+              <span className="text-xs text-outline-strong">-</span>
             )}
           </td>
         );
@@ -598,35 +605,34 @@ const NoteListView = ({
               <div
                 tabIndex={0}
                 role="button"
-                className="flex flex-wrap gap-1 min-h-[24px] items-center hover:bg-base-200 p-1 rounded transition-colors"
+                className="flex flex-wrap gap-1 min-h-[24px] items-center hover:bg-surface-low px-1 py-0.5 rounded-md transition-colors duration-120"
                 title="Editar etiquetas"
               >
                 {note.labels?.length > 0 ? (
-                  note.labels.map((label, idx) => (
-                    <span
-                      key={idx}
-                      className="badge badge-xs font-semibold px-1.5 py-1.5 truncate max-w-[120px]"
-                      style={{
-                        backgroundColor: label.color + "20",
-                        color: label.color,
-                        borderColor: label.color + "40",
-                      }}
-                    >
-                      {label.name}
-                    </span>
-                  ))
+                  note.labels.map((label, idx) => {
+                    const pill = getPillStyle(label.color, isDark);
+                    return (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center rounded-full text-[11px] font-semibold px-2.5 py-0.5 border truncate max-w-[130px] leading-4"
+                        style={pill.style}
+                      >
+                        {label.name}
+                      </span>
+                    );
+                  })
                 ) : (
-                  <span className="text-xs text-base-content/40 hover:text-base-content/80 flex items-center gap-1 w-full">
+                  <span className="text-xs font-medium text-outline-strong hover:text-primary flex items-center gap-1 w-full transition-colors duration-120">
                     <PlusIcon className="size-3" /> Añadir
                   </span>
                 )}
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-52 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-52 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 {boardLabels.length === 0 && (
-                  <li className="text-xs text-base-content/50 p-2 text-center">No hay etiquetas creadas</li>
+                  <li className="text-xs text-outline-strong p-2 text-center">No hay etiquetas creadas</li>
                 )}
                 {boardLabels.map((defLabel) => {
                   const isSelected = (note.labels || []).some(
@@ -641,7 +647,7 @@ const NoteListView = ({
                           e.stopPropagation();
                           handleLabelToggle(note, defLabel);
                         }}
-                        className="text-xs py-2 px-2 flex items-center justify-between w-full hover:bg-base-200 rounded-lg text-left"
+                        className="text-xs py-1.5 px-2 flex items-center justify-between w-full hover:bg-surface-low rounded-md text-left transition-colors duration-120"
                       >
                         <span className="flex items-center gap-2 truncate">
                           <span
@@ -662,24 +668,21 @@ const NoteListView = ({
 
       case "project": {
         const projectItem = note.project ? projects.find((p) => p._id === note.project) : null;
+        const pill = getPillStyle(projectItem?.color, isDark);
         return (
           <td {...baseTdProps}>
             <div className="dropdown dropdown-bottom dropdown-end" onClick={(e) => e.stopPropagation()}>
               <div
                 tabIndex={0}
                 role="button"
-                className="badge badge-sm font-medium whitespace-nowrap border truncate max-w-full"
-                style={{
-                  backgroundColor: projectItem ? (projectItem.color ? `${projectItem.color}20` : "#6B728020") : "#6B728020",
-                  color: projectItem ? (projectItem.color || "#6B7280") : "#6B7280",
-                  borderColor: projectItem ? (projectItem.color ? `${projectItem.color}50` : "#6B728050") : "#6B728050",
-                }}
+                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap border truncate max-w-full leading-4 hover:brightness-95 transition-all duration-120 cursor-pointer"
+                style={pill.style}
               >
-                {projectItem ? projectItem.name : "Sin asignar"}
+                <span className="truncate">{projectItem ? projectItem.name : "Sin asignar"}</span>
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-48 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-48 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 <li>
                   <a
@@ -687,7 +690,7 @@ const NoteListView = ({
                       handleInlineEdit(note._id, "project", null);
                       document.activeElement.blur();
                     }}
-                    className={`text-xs py-1.5 px-2 ${!note.project ? "bg-primary/10 text-primary font-bold" : ""}`}
+                    className={`text-xs py-1.5 px-2 rounded-md ${!note.project ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                   >
                     <span className="truncate">Sin asignar</span>
                   </a>
@@ -699,11 +702,11 @@ const NoteListView = ({
                         handleInlineEdit(note._id, "project", p._id);
                         document.activeElement.blur();
                       }}
-                      className={`text-xs py-1.5 px-2 ${note.project === p._id ? "bg-primary/10 text-primary font-bold" : ""}`}
+                      className={`text-xs py-1.5 px-2 rounded-md ${note.project === p._id ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                     >
                       <span
                         className="w-2.5 h-2.5 rounded-full mr-1 flex-shrink-0"
-                        style={{ backgroundColor: p.color || "#6B7280" }}
+                        style={{ backgroundColor: p.color || "#747686" }}
                       />
                       <span className="truncate">{p.name}</span>
                     </a>
@@ -718,24 +721,23 @@ const NoteListView = ({
       case "size": {
         const currentSizeId = typeof note.size === "object" ? note.size?._id : note.size;
         const currentSize = (taskSizes || []).find((s) => s._id === currentSizeId);
+        const pill = getPillStyle(currentSize?.color, isDark);
         return (
           <td {...baseTdProps}>
             <div className="dropdown dropdown-bottom dropdown-end" onClick={(e) => e.stopPropagation()}>
               <div
                 tabIndex={0}
                 role="button"
-                className="badge badge-sm font-medium whitespace-nowrap border truncate max-w-full"
-                style={{
-                  backgroundColor: currentSize?.color ? `${currentSize.color}20` : "#6B728020",
-                  color: currentSize?.color ? currentSize.color : "#6B7280",
-                  borderColor: currentSize?.color ? `${currentSize.color}50` : "#6B728050",
-                }}
+                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] tb-tabular font-semibold whitespace-nowrap border truncate max-w-full leading-4 hover:brightness-95 transition-all duration-120 cursor-pointer"
+                style={pill.style}
               >
-                {currentSize ? `${currentSize.value}h (${currentSize.name})` : "Sin talla"}
+                <span className="truncate">
+                  {currentSize ? `${currentSize.value}h (${currentSize.name})` : "Sin talla"}
+                </span>
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-40 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-40 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 <li>
                   <a
@@ -743,7 +745,7 @@ const NoteListView = ({
                       handleInlineEdit(note._id, "size", null);
                       document.activeElement.blur();
                     }}
-                    className={`text-xs py-1.5 px-2 ${!note.size ? "bg-primary/10 text-primary font-bold" : ""}`}
+                    className={`text-xs py-1.5 px-2 rounded-md ${!note.size ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                   >
                     <span className="truncate">Sin talla</span>
                   </a>
@@ -757,13 +759,13 @@ const NoteListView = ({
                           handleInlineEdit(note._id, "size", sz._id);
                           document.activeElement.blur();
                         }}
-                        className={`text-xs py-1.5 px-2 ${isSelected ? "bg-primary/10 text-primary font-bold" : ""}`}
+                        className={`text-xs py-1.5 px-2 rounded-md ${isSelected ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                       >
                         <span
                           className="w-2.5 h-2.5 rounded-full mr-1 flex-shrink-0"
-                          style={{ backgroundColor: sz.color || "#6B7280" }}
+                          style={{ backgroundColor: sz.color || "#747686" }}
                         />
-                        <span className="truncate">
+                        <span className="truncate tb-tabular">
                           {sz.name} ({sz.value}h)
                         </span>
                       </a>
@@ -778,25 +780,26 @@ const NoteListView = ({
 
       case "status": {
         const statusConfig = statuses.find((s) => s.name === note.status);
-        const statusColor = statusConfig?.color || "#6B7280";
+        const statusLabel = note.status || "Pendiente";
+        const pill = getStatusPill(statusLabel, statusConfig?.color, isDark);
         return (
           <td {...baseTdProps}>
             <div className="dropdown dropdown-bottom dropdown-end" onClick={(e) => e.stopPropagation()}>
               <div
                 tabIndex={0}
                 role="button"
-                className="badge badge-sm font-medium whitespace-nowrap border truncate max-w-full"
-                style={{
-                  backgroundColor: statusColor + "20",
-                  color: statusColor,
-                  borderColor: statusColor + "50",
-                }}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap border truncate max-w-full leading-4 hover:brightness-95 transition-all duration-120 cursor-pointer"
+                style={pill.style}
               >
-                {note.status || "Pendiente"}
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: pill.dotColor }}
+                />
+                <span className="truncate">{statusLabel}</span>
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-40 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-44 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 {statuses.map((st) => (
                   <li key={st._id}>
@@ -805,11 +808,11 @@ const NoteListView = ({
                         handleInlineEdit(note._id, "status", st.name);
                         document.activeElement.blur();
                       }}
-                      className={`text-xs py-1.5 px-2 ${note.status === st.name ? "bg-primary/10 text-primary font-bold" : ""}`}
+                      className={`text-xs py-1.5 px-2 rounded-md ${note.status === st.name ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                     >
                       <span
-                        className="w-2.5 h-2.5 rounded-full mr-1 flex-shrink-0"
-                        style={{ backgroundColor: st.color || "#6B7280" }}
+                        className="w-2 h-2 rounded-full mr-1 flex-shrink-0"
+                        style={{ backgroundColor: st.color || "#747686" }}
                       />
                       <span className="truncate">{st.name}</span>
                     </a>
@@ -823,26 +826,23 @@ const NoteListView = ({
 
       case "priority": {
         const priorityConfig = priorities.find((p) => p.name === note.priority);
-        const priorityColor = priorityConfig?.color || "#3B82F6";
+        const priorityLabel = note.priority || "Media";
+        const pill = getPriorityPill(priorityLabel, priorityConfig?.color, isDark);
         return (
           <td {...baseTdProps}>
             <div className="dropdown dropdown-bottom dropdown-end" onClick={(e) => e.stopPropagation()}>
               <div
                 tabIndex={0}
                 role="button"
-                className="badge badge-xs font-bold gap-1 px-2 py-2 whitespace-nowrap border truncate max-w-full"
-                style={{
-                  backgroundColor: priorityColor + "15",
-                  color: priorityColor,
-                  borderColor: priorityColor + "40",
-                }}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap border truncate max-w-full leading-4 hover:brightness-95 transition-all duration-120 cursor-pointer"
+                style={pill.style}
               >
-                <ZapIcon className="size-3" />
-                {note.priority || "Media"}
+                <ZapIcon className="size-3 shrink-0" style={{ color: pill.dotColor }} />
+                <span className="truncate">{priorityLabel}</span>
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-36 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-40 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 {priorities.map((p) => (
                   <li key={p._id}>
@@ -851,7 +851,7 @@ const NoteListView = ({
                         handleInlineEdit(note._id, "priority", p.name);
                         document.activeElement.blur();
                       }}
-                      className={`text-xs py-1.5 px-2 ${note.priority === p.name ? "bg-primary/10 text-primary font-bold" : ""}`}
+                      className={`text-xs py-1.5 px-2 rounded-md ${note.priority === p.name ? "bg-primary-tint text-on-primary-tint font-bold" : ""}`}
                     >
                       <ZapIcon className="size-3 shrink-0" style={{ color: p.color }} />
                       <span className="truncate">{p.name}</span>
@@ -865,28 +865,25 @@ const NoteListView = ({
       }
 
       case "value": {
-        const valueConfig = (values || []).find((v) => v.name === (note.value || "Medio"));
-        const valueColor = valueConfig?.color || "#3B82F6";
+        const valueLabel = note.value || "Medio";
+        const valueConfig = (values || []).find((v) => v.name === valueLabel);
+        const pill = getValuePill(valueLabel, valueConfig?.color, isDark);
         return (
           <td {...baseTdProps}>
             <div className="dropdown dropdown-bottom dropdown-end" onClick={(e) => e.stopPropagation()}>
               <div
                 tabIndex={0}
                 role="button"
-                className="badge badge-xs font-bold gap-1 px-2 py-2 whitespace-nowrap border truncate max-w-full cursor-pointer hover:opacity-80 transition-opacity"
-                style={{
-                  backgroundColor: valueColor + "15",
-                  color: valueColor,
-                  borderColor: valueColor + "40",
-                }}
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap border truncate max-w-full leading-4 cursor-pointer hover:brightness-95 transition-all duration-120"
+                style={pill.style}
                 title="Cambiar valor"
               >
-                <TrendingUpIcon className="size-3" />
-                {note.value || "Medio"}
+                <TrendingUpIcon className="size-3 shrink-0" style={{ color: pill.dotColor }} />
+                <span className="truncate">{valueLabel}</span>
               </div>
               <ul
                 tabIndex={0}
-                className="dropdown-content z-[60] menu p-1.5 shadow-xl bg-base-100 rounded-box w-36 max-h-60 overflow-y-auto flex-nowrap border border-base-content/10"
+                className="dropdown-content z-[60] menu p-1.5 shadow-lg bg-base-100 rounded-lg w-40 max-h-60 overflow-y-auto flex-nowrap border border-outline-subtle"
               >
                 {(values || []).map((v) => (
                   <li key={v._id}>
@@ -895,8 +892,8 @@ const NoteListView = ({
                         handleInlineEdit(note._id, "value", v.name);
                         document.activeElement.blur();
                       }}
-                      className={`text-xs py-1.5 px-2 ${
-                        (note.value || "Medio") === v.name ? "bg-primary/10 text-primary font-bold" : ""
+                      className={`text-xs py-1.5 px-2 rounded-md ${
+                        valueLabel === v.name ? "bg-primary-tint text-on-primary-tint font-bold" : ""
                       }`}
                     >
                       <TrendingUpIcon className="size-3 shrink-0" style={{ color: v.color }} />
@@ -915,12 +912,12 @@ const NoteListView = ({
           <td {...baseTdProps}>
             {note.startDate || note.dueDate ? (
               <div
-                className={`flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-sm border inline-flex ${
+                className={`inline-flex items-center gap-1 text-[11px] tb-tabular font-semibold px-2.5 py-0.5 rounded-full border leading-4 ${
                   note.completedAt
-                    ? "bg-success/20 text-success border-success/30"
+                    ? "bg-[var(--tb-success-container)] text-[var(--tb-on-success-container)] border-success/30"
                     : note.dueDate && new Date(note.dueDate) < new Date()
-                    ? "bg-error/20 text-error border-error/30"
-                    : "bg-base-200 text-base-content/70 border-base-content/10"
+                    ? "bg-[var(--tb-error-container)] text-[var(--tb-on-error-container)] border-error/30"
+                    : "bg-surface-mid text-on-surface-variant border-outline-subtle"
                 }`}
                 title={
                   note.dueDate
@@ -941,7 +938,7 @@ const NoteListView = ({
                 {note.completedAt && <CheckIcon className="size-3 shrink-0" />}
               </div>
             ) : (
-              <span className="text-xs text-base-content/40">-</span>
+              <span className="text-xs text-outline-strong">-</span>
             )}
           </td>
         );
@@ -961,7 +958,7 @@ const NoteListView = ({
 
       case "createdAt":
         return (
-          <td {...baseTdProps} className={`${baseTdProps.className} text-xs text-base-content/60 whitespace-nowrap`}>
+          <td {...baseTdProps} className={`${baseTdProps.className} text-xs tb-tabular text-on-surface-variant whitespace-nowrap`}>
             {formatDate(new Date(note.createdAt))}
           </td>
         );
@@ -969,23 +966,23 @@ const NoteListView = ({
       case "actions":
         return (
           <td {...baseTdProps} className={`${baseTdProps.className} whitespace-nowrap`}>
-            <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center justify-end gap-1 opacity-75 group-hover:opacity-100 transition-opacity duration-120">
               <Link
                 to={`/note/${note._id}`}
                 state={{ returnTo: location.pathname + location.search }}
-                className="btn btn-ghost btn-xs btn-square text-base-content/70 hover:text-primary"
+                className="btn btn-ghost btn-xs btn-square rounded-md text-on-surface-variant hover:text-primary hover:bg-primary-tint/50"
                 title="Editar tarea"
                 onClick={(e) => e.stopPropagation()}
               >
-                <PenSquareIcon className="size-4" />
+                <PenSquareIcon className="size-3.5" />
               </Link>
               <button
                 type="button"
-                className="btn btn-ghost btn-xs btn-square text-base-content/50 hover:bg-base-200"
+                className="btn btn-ghost btn-xs btn-square rounded-md text-outline-strong hover:text-error hover:bg-error/10"
                 onClick={(e) => handleArchive(e, note._id)}
                 title="Archivar tarea"
               >
-                <ArchiveIcon className="size-4" />
+                <ArchiveIcon className="size-3.5" />
               </button>
             </div>
           </td>
@@ -999,12 +996,12 @@ const NoteListView = ({
   return (
     <div
       ref={containerRef}
-      className="bg-base-100 rounded-xl shadow-sm border border-base-content/10 overflow-hidden h-full flex flex-col relative"
+      className="bg-base-100 rounded-lg border border-outline-subtle overflow-hidden h-full flex flex-col relative"
     >
       {/* Resize guide line (moved via direct DOM updates with 1:1 mouse tracking) */}
       <div
         ref={resizeGuideRef}
-        className="absolute top-0 bottom-0 left-0 w-[2px] -ml-[1px] bg-primary z-50 pointer-events-none shadow-[0_0_10px_rgba(99,102,241,0.8)] will-change-transform"
+        className="absolute top-0 bottom-0 left-0 w-[2px] -ml-[1px] bg-primary z-50 pointer-events-none will-change-transform"
         style={{ display: "none" }}
       />
       <div className="overflow-auto flex-1">
@@ -1016,7 +1013,7 @@ const NoteListView = ({
           }}
         >
           {/* Table Header */}
-          <thead className="bg-base-200/95 backdrop-blur text-base-content/70 text-xs uppercase tracking-wider sticky top-0 z-20 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+          <thead className="bg-surface-low text-on-surface-variant text-[11px] uppercase tracking-[0.06em] sticky top-0 z-20">
             <tr>
               {columnOrder.map((colId) => {
                 const col = COLUMNS_CONFIG[colId];
@@ -1024,14 +1021,15 @@ const NoteListView = ({
                 const width = columnWidths[colId] || col.defaultWidth;
                 const isDragging = draggedColId === colId;
                 const isOver = dropTarget?.colId === colId;
+                const isSorted = Boolean(col.sortKey && sortBy === col.sortKey);
 
                 return (
                   <th
                     key={colId}
-                    className={`p-0 align-top border-r border-b border-base-content/10 relative select-none group/th transition-colors ${
+                    className={`p-0 align-top border-b border-outline-subtle relative select-none group/th transition-colors duration-120 ${
                       col.responsiveClass || ""
-                    } ${isDragging ? "opacity-30 bg-base-300" : ""} ${
-                      isOver ? "bg-primary/10" : ""
+                    } ${isDragging ? "opacity-30 bg-surface-high" : ""} ${
+                      isOver ? "bg-primary-tint/50" : ""
                     }`}
                     style={{
                       width: `${width}px`,
@@ -1044,10 +1042,10 @@ const NoteListView = ({
                   >
                     {/* Drop position indicator */}
                     {isOver && dropTarget.position === "before" && (
-                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary z-30 shadow-[0_0_8px_rgba(99,102,241,0.8)] pointer-events-none" />
+                      <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary z-30 pointer-events-none" />
                     )}
                     {isOver && dropTarget.position === "after" && (
-                      <div className="absolute right-0 top-0 bottom-0 w-1 bg-primary z-30 shadow-[0_0_8px_rgba(99,102,241,0.8)] pointer-events-none" />
+                      <div className="absolute right-0 top-0 bottom-0 w-0.5 bg-primary z-30 pointer-events-none" />
                     )}
 
                     <div
@@ -1058,20 +1056,20 @@ const NoteListView = ({
                         if (didDragRef.current) return;
                         if (col.sortKey) handleHeaderClick(col.sortKey);
                       }}
-                      className={`flex items-center gap-1.5 w-full h-full p-3.5 transition-colors ${
-                        col.sortKey ? "cursor-pointer hover:bg-base-300" : ""
-                      } ${isOver ? "bg-primary/10" : ""}`}
+                      className={`flex items-center gap-1 w-full h-full px-3.5 py-2.5 transition-colors duration-120 ${
+                        col.sortKey ? "cursor-pointer hover:bg-surface-mid hover:text-primary" : ""
+                      } ${isSorted ? "text-primary" : ""} ${isOver ? "bg-primary-tint/50" : ""}`}
                     >
                       {/* Drag grip icon */}
                       <span
-                        className="cursor-grab active:cursor-grabbing text-base-content/30 group-hover/th:text-base-content/70 transition-colors p-0.5 -ml-1 rounded hover:bg-base-content/10 shrink-0"
+                        className="cursor-grab active:cursor-grabbing text-outline-strong/40 group-hover/th:text-on-surface-variant transition-colors p-0.5 -ml-1 rounded shrink-0 opacity-0 group-hover/th:opacity-100"
                         title="Arrastra para reordenar columna"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <GripVerticalIcon className="size-3.5" />
+                        <GripVerticalIcon className="size-3" />
                       </span>
 
-                      <span className="truncate font-semibold flex-1">
+                      <span className="truncate font-bold flex-1">
                         {col.label}
                       </span>
 
@@ -1085,7 +1083,7 @@ const NoteListView = ({
                             e.stopPropagation();
                             setIsColumnModalOpen(true);
                           }}
-                          className="btn btn-ghost btn-xs btn-square text-base-content/50 hover:text-primary hover:bg-base-300 ml-1 shrink-0"
+                          className="btn btn-ghost btn-xs btn-square rounded-md text-on-surface-variant hover:text-primary hover:bg-primary-tint/50 ml-1 shrink-0"
                           title="Personalizar columnas de tareas"
                         >
                           <SlidersHorizontalIcon className="size-3.5" />
@@ -1101,10 +1099,10 @@ const NoteListView = ({
                       title="Arrastra para redimensionar columna"
                     >
                       <div
-                        className={`w-[2px] h-4 rounded-full transition-all ${
+                        className={`w-[2px] h-3.5 rounded-full transition-all duration-120 ${
                           resizingColId === colId
-                            ? "bg-primary w-[3px] h-full"
-                            : "bg-base-content/20 group-hover/resizer:bg-primary group-hover/resizer:h-full"
+                            ? "bg-primary w-[2px] h-full"
+                            : "bg-outline-subtle/70 group-hover/resizer:bg-primary group-hover/resizer:h-full"
                         }`}
                       />
                     </div>
@@ -1112,18 +1110,18 @@ const NoteListView = ({
                 );
               })}
               {/* Trailing flexible column so exact column pixel widths are never distorted by table width */}
-              <th className="p-0 border-b border-base-content/10" style={{ width: "auto" }} />
+              <th className="p-0 border-b border-outline-subtle" style={{ width: "auto" }} />
             </tr>
           </thead>
 
           {/* Table Body */}
-          <tbody className="divide-y divide-base-content/10">
+          <tbody className="bg-base-100">
             {notes.map((note) => (
               <tr
                 key={note._id}
-                className={`hover:bg-base-200/50 transition-all duration-300 group cursor-pointer ${
+                className={`hover:bg-surface-low/70 transition-colors duration-120 ease-out group cursor-pointer ${
                   highlightedNoteId === note._id
-                    ? "bg-primary/20 ring-2 ring-primary ring-inset animate-pulse"
+                    ? "bg-primary-tint/60 ring-2 ring-primary ring-inset"
                     : ""
                 }`}
                 onClick={() =>
@@ -1134,7 +1132,7 @@ const NoteListView = ({
               >
                 {columnOrder.map((colId) => renderCell(colId, note))}
                 {/* Trailing empty cell */}
-                <td className="p-0" />
+                <td className="p-0 border-b border-surface-high" />
               </tr>
             ))}
           </tbody>

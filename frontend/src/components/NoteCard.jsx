@@ -4,6 +4,8 @@ import { formatDate, stripMarkdown } from "../lib/utils";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import { useTimeTracking } from "../lib/TimeTrackingContext";
+import { useTheme } from "../lib/ThemeContext";
+import { getPillStyle, getStatusPill, getPriorityPill, getValuePill } from "../lib/colorUtils";
 
 const getInitials = (name = "") => {
   if (!name || name === "Sin asignar") return "?";
@@ -17,22 +19,23 @@ const getInitials = (name = "") => {
 
 const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [], users = [] }) => {
   const { activeNoteEntry } = useTimeTracking();
+  const { isDark } = useTheme();
   const isRunning = Boolean(
     activeNoteEntry &&
     (String(activeNoteEntry.noteId?._id || activeNoteEntry.noteId) === String(note._id))
   );
 
   const statusConfig = statuses.find((s) => s.name === note.status);
-  const statusColor = statusConfig?.color || "#6B7280";
+  const statusPill = getStatusPill(note.status || "Pendiente", statusConfig?.color, isDark);
 
   const priorityConfig = priorities.find((p) => p.name === note.priority);
-  const priorityColor = priorityConfig?.color || "#3B82F6";
+  const priorityPill = getPriorityPill(note.priority, priorityConfig?.color, isDark);
 
   const valueConfig = values.find((v) => v.name === (note.value || "Medio"));
-  const valueColor = valueConfig?.color || "#3B82F6";
+  const valuePill = getValuePill(note.value || "Medio", valueConfig?.color, isDark);
 
   const userConfig = users.find((u) => u.name === note.user);
-  const userColor = userConfig?.color || "#3B82F6";
+  const userColor = userConfig?.color || "#712AE2";
 
   const handleDelete = async (e, id) => {
     e.preventDefault();
@@ -53,8 +56,8 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
   return (
     <Link
       to={`/note/${note._id}`}
-      className="card bg-base-100 hover:shadow-lg transition-all duration-200 border-t-4 border-solid overflow-hidden border border-base-content/10"
-      style={{ borderTopColor: statusColor }}
+      className="card bg-base-100 hover:border-primary/40 transition-all duration-120 border-t-[3px] border-solid overflow-hidden border border-outline-subtle rounded-lg"
+      style={{ borderTopColor: statusPill.dotColor }}
     >
       <div className="card-body p-4 space-y-3">
         {/* Title and Status Badge */}
@@ -62,7 +65,7 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
           <div className="flex items-start gap-2 min-w-0 pt-0.5">
             {(note.projectKeyId || note.keyId) && (
               <span
-                className="badge badge-sm font-mono font-bold bg-primary/15 text-primary border border-primary/30 flex-shrink-0"
+                className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] tb-tabular font-semibold bg-primary-tint text-on-primary-tint border border-primary/25 flex-shrink-0"
                 title={
                   note.projectKeyId && note.globalKeyId
                     ? `ID Proyecto: ${note.projectKeyId} | Global: ${note.globalKeyId}`
@@ -72,17 +75,14 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
                 {note.projectKeyId || note.keyId}
               </span>
             )}
-            <h3 className="card-title text-base text-base-content break-words whitespace-normal">{note.title}</h3>
+            <h3 className="font-semibold text-[15px] leading-snug text-base-content break-words whitespace-normal">{note.title}</h3>
           </div>
           {note.status && (
             <span
-              className="badge badge-sm font-semibold flex-shrink-0"
-              style={{
-                backgroundColor: statusColor + "20",
-                color: statusColor,
-                borderColor: statusColor + "50",
-              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold border flex-shrink-0"
+              style={statusPill.style}
             >
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusPill.dotColor }} />
               {note.status}
             </span>
           )}
@@ -91,60 +91,55 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
         {/* Labels badges */}
         {note.labels && note.labels.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            {note.labels.map((lbl, idx) => (
-              <span
-                key={idx}
-                className="badge badge-xs font-semibold text-white px-2 py-1.5"
-                style={{ backgroundColor: lbl.color || "#10B981" }}
-              >
-                {lbl.name}
-              </span>
-            ))}
+            {note.labels.map((lbl, idx) => {
+              const lblPill = getPillStyle(lbl.color, isDark);
+              return (
+                <span
+                  key={idx}
+                  className="inline-flex items-center rounded-full text-[11px] font-semibold px-2.5 py-0.5 border"
+                  style={lblPill.style}
+                >
+                  {lbl.name}
+                </span>
+              );
+            })}
           </div>
         )}
 
         {/* Priority & Indicators badge */}
-        <div className="flex items-center gap-2 flex-wrap text-xs">
+        <div className="flex items-center gap-1.5 flex-wrap text-xs">
           {note.priority && (
             <span
-              className="badge badge-xs font-bold gap-1 px-2 py-2"
-              style={{
-                backgroundColor: priorityColor + "15",
-                color: priorityColor,
-                borderColor: priorityColor + "40",
-              }}
+              className="inline-flex items-center rounded-full text-[11px] font-semibold gap-1 px-2.5 py-0.5 border"
+              style={priorityPill.style}
               title={`Prioridad: ${note.priority}`}
             >
-              <ZapIcon className="size-3" />
+              <ZapIcon className="size-3" style={{ color: priorityPill.dotColor }} />
               {note.priority}
             </span>
           )}
 
           {note.value && (
             <span
-              className="badge badge-xs font-bold gap-1 px-2 py-2"
-              style={{
-                backgroundColor: valueColor + "15",
-                color: valueColor,
-                borderColor: valueColor + "40",
-              }}
+              className="inline-flex items-center rounded-full text-[11px] font-semibold gap-1 px-2.5 py-0.5 border"
+              style={valuePill.style}
               title={`Valor: ${note.value}`}
             >
-              <TrendingUpIcon className="size-3" />
+              <TrendingUpIcon className="size-3" style={{ color: valuePill.dotColor }} />
               {note.value}
             </span>
           )}
 
           {/* Checklist progress indicator */}
           {note.checklist && note.checklist.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-base-content/70 bg-base-200 px-2 py-0.5 rounded font-mono">
+            <span className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant bg-surface-low border border-outline-subtle px-2 py-0.5 rounded-full tb-tabular font-semibold">
               ✓ {note.checklist.filter((i) => i.completed).length}/{note.checklist.length}
             </span>
           )}
 
           {/* Comments count indicator */}
           {note.activities && note.activities.filter((a) => a.type === "comment").length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-base-content/70 bg-base-200 px-2 py-0.5 rounded font-mono">
+            <span className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant bg-surface-low border border-outline-subtle px-2 py-0.5 rounded-full tb-tabular font-semibold">
               💬 {note.activities.filter((a) => a.type === "comment").length}
             </span>
           )}
@@ -152,18 +147,18 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
           {/* Time Tracking Indicator */}
           {isRunning ? (
             <span
-              className="badge badge-xs font-semibold bg-emerald-500/15 text-emerald-600 border border-emerald-500/30 gap-1 px-2 py-2 animate-pulse"
+              className="inline-flex items-center rounded-full text-[11px] font-semibold bg-[var(--tb-success-container)] text-[var(--tb-on-success-container)] border border-success/30 gap-1 px-2.5 py-0.5 animate-pulse"
               title="Esta tarea está registrando tiempo en este momento"
             >
-              <ClockIcon className="size-3 text-emerald-500" />
+              <ClockIcon className="size-3 text-success" />
               En curso
             </span>
           ) : note.timeSpent && note.timeSpent > 0 ? (
             <span
-              className="inline-flex items-center gap-1 text-[11px] text-base-content/70 bg-base-200 px-2 py-0.5 rounded font-mono"
+              className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant bg-surface-low border border-outline-subtle px-2 py-0.5 rounded-full tb-tabular font-semibold"
               title={`Tiempo acumulado: ${note.timeSpent}h`}
             >
-              <ClockIcon className="size-3 text-base-content/50" />
+              <ClockIcon className="size-3 text-outline-strong" />
               {note.timeSpent}h
             </span>
           ) : null}

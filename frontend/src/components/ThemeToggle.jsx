@@ -8,13 +8,13 @@ const ThemeToggle = ({ className = "" }) => {
     <button
       type="button"
       onClick={toggleTheme}
-      className={`btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-content/10 transition-transform duration-300 hover:scale-105 active:scale-95 ${className}`}
+      className={`btn btn-ghost btn-sm btn-square rounded-md border border-outline-subtle bg-base-100 hover:bg-base-200 hover:border-primary/40 transition-all duration-120 ease-out active:scale-95 ${className}`}
       title={theme === "light" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
     >
       {theme === "light" ? (
-        <MoonIcon className="size-4 sm:size-5 transition-all duration-300 rotate-0 text-indigo-600" />
+        <MoonIcon className="size-4 text-primary transition-transform duration-120" />
       ) : (
-        <SunIcon className="size-4 sm:size-5 transition-all duration-300 rotate-180 text-yellow-400" />
+        <SunIcon className="size-4 text-warning transition-transform duration-120" />
       )}
     </button>
   );

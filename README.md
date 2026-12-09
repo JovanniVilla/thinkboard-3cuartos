@@ -23,7 +23,7 @@
   - Sistema de debate en cada tarjeta con soporte para comentarios principales y respuestas en hilos (1 nivel de profundidad).
   - Visualización inteligente que muestra inicialmente los 3 comentarios más recientes con botón de expansión para mantener la interfaz limpia y rápida.
 - ⚡ **Optimización y Seguridad con Redis:** Limitación de tasa (*Rate Limiting*) y caché manejados e implementados con **Upstash Redis** e **ioredis**.
-- 🎨 **Diseño Estético y Responsivo:** Diseñado con **Tailwind CSS**, componentes de **daisyUI** e íconos de **Lucide React**, con soporte de modo oscuro e interfaz de alta densidad sin espacios desaprovechados.
+- 🎨 **Sistema de Diseño *ThinkBoard Cobalt & Violet*:** Construido con **Tailwind CSS**, **daisyUI** e íconos de **Lucide React**, con modo claro de alto contraste (canvas alabastro `#FAF8FF`, superficies blancas `#FFFFFF`, acentos **Cobalt Blue** `#0037B0`, **Electric Violet** `#712AE2` y **Emerald Teal** `#006855`) y modo oscuro profundo (`#11131B`), además de píldoras semánticas de alta legibilidad.
 - 🐳 **Despliegue y Contenedores:** Listo para ser paquetizado en Docker y fácilmente desplegable a través de paneles como **EasyPanel** o infraestructura en la nube.
 
 ---
@@ -66,7 +66,7 @@ npm run dev
 
 ---
 
-## 📐 Estética y Principios de Diseño
-- **Ergonomía de Interfaz:** Optimización rigurosa del espacio (márgenes compactos, controles alineados horizontalmente, modales responsivos).
-- **Tipografía y Claridad:** Uso de tipografía moderna sans-serif con pesos equilibrados para una lectura clara y rápida.
-- **Experiencia de Usuario (UX):** Animaciones fluidas, retroalimentación instantánea ante cambios y manejo controlado del volumen de datos en listas y comentarios.
+## 📐 Estética y Sistema de Diseño (*ThinkBoard Cobalt & Violet*)
+- **Paleta de Alto Contraste:** Canvas alabastro frío (`#FAF8FF`) y superficies de datos blancas (`#FFFFFF`) en modo claro (y `#11131B` / `#1A1B23` en modo oscuro), combinadas con **Cobalt Blue** (`#0037B0`) para acciones primarias, **Electric Violet** (`#712AE2`) para filtros personales y contadores, y **Emerald Teal** (`#006855`) para estados completados.
+- **Tipografía Especializada:** **Afacad Flux** en títulos y encabezados de sección, **Instrument Sans** para la interfaz y filas de datos, y **Spline Sans Mono** (`tabular-nums`) para cronómetros, conteos de checklists, tallas e identificadores.
+- **Ergonomía y Densidad de Escaneo:** Tablas con densidad optimizada (`py-2.5`), divisores sutiles (`#D5D6E6`), bordes de precisión (`6px` en controles y `9999px` tipo píldora en metadatos) y transiciones táctiles rápidas (`120ms ease-out`).
