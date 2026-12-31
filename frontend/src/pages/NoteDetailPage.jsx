@@ -1068,7 +1068,7 @@ const NoteDetailPage = () => {
 
             {/* Dates Display Section */}
             {(note.startDate || note.dueDate) && (
-              <div className="flex items-center gap-4 py-2 text-sm">
+              <div className="flex items-center flex-wrap gap-3 sm:gap-4 py-2 text-sm">
                 {note.startDate && (
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1">Inicio:</span>
