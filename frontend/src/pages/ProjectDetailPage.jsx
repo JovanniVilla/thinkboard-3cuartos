@@ -19,7 +19,6 @@ import {
   TargetIcon,
   XIcon,
 } from "lucide-react";
-import Navbar from "../components/Navbar";
 import { useAuth } from "../lib/AuthContext";
 import { useTheme } from "../lib/ThemeContext";
 import { useProjectTypes } from "../lib/useProjectTypes";
@@ -332,6 +331,7 @@ const ProjectDetailPage = () => {
     try {
       const res = await api.put(`/projects/${id}`, payload);
       setProject(res.data);
+      window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
       if (keyChanged) {
         await fetchProject();
       }
@@ -364,6 +364,7 @@ const ProjectDetailPage = () => {
       const res = await api.delete(`/projects/${id}`);
       const count = res.data?.archivedTasksCount || 0;
       window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
       toast.success(
         count > 0
           ? `Proyecto archivado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
@@ -385,6 +386,7 @@ const ProjectDetailPage = () => {
       setTasks(restoredTasks || []);
       const count = res.data?.restoredTasksCount || 0;
       window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
       toast.success(
         count > 0
           ? `Proyecto restaurado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
@@ -494,8 +496,7 @@ const ProjectDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-canvas flex flex-col">
-        <Navbar />
+      <div className="min-h-full bg-canvas flex flex-col">
         <div className="flex flex-1 items-center justify-center">
           <LoaderIcon className="size-8 animate-spin text-primary" />
         </div>
@@ -517,14 +518,13 @@ const ProjectDetailPage = () => {
   const typePill = getPillStyle(activeTypeObj?.color || "#0369A1", isDark);
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col">
-      <Navbar />
+    <div className="min-h-full bg-canvas flex flex-col">
 
       {/* Top Contextual Header */}
       <div
         role="region"
         aria-label="Barra de acciones del proyecto"
-        className="sticky top-14 z-20 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-subtle"
+        className="sticky top-0 z-20 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-subtle"
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-12 sm:h-14 py-1.5 sm:py-0 flex items-center justify-between gap-2">
           {/* Left Identity Pills */}

@@ -1,8 +1,5 @@
-import Navbar from "./Navbar";
-
 const ModalRouteShell = ({ children }) => (
-  <div className="min-h-screen bg-canvas flex flex-col">
-    <Navbar />
+  <div className="flex-1 min-h-full bg-canvas flex flex-col">
     {children}
   </div>
 );

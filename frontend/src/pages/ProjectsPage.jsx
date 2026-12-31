@@ -12,7 +12,6 @@ import { useProjectTypes } from "../lib/useProjectTypes";
 import { useProjectStatuses } from "../lib/useProjectStatuses";
 import { useAccounts } from "../lib/useAccounts";
 import { useStatuses } from "../lib/useStatuses";
-import Navbar from "../components/Navbar";
 import { useAuth } from "../lib/AuthContext";
 
 import ProjectGridView from "../components/ProjectGridView";
@@ -364,8 +363,8 @@ const ProjectsPage = () => {
   const { statuses } = useStatuses();
   const { projectStatuses } = useProjectStatuses();
   const { accounts } = useAccounts();
-  const { isAdmin, isTeam } = useAuth();
-  const canManageProjects = isAdmin || isTeam;
+  const { user, isAdmin, isTeam } = useAuth();
+  const canManageProjects = isAdmin || isTeam || user?.role === "team";
 
   const [showArchived, setShowArchived] = useState(false);
   const { projects, setProjects, loading } = useProjects({
@@ -383,6 +382,22 @@ const ProjectsPage = () => {
   useEffect(() => {
     localStorage.setItem("project_view_mode", viewMode);
   }, [viewMode]);
+
+  useEffect(() => {
+    if (searchParams.get("new") === "1" && canManageProjects) {
+      setShowArchived(false);
+      setEditingProject(null);
+      setIsModalOpen(true);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("new");
+          return next;
+        },
+        { replace: true }
+      );
+    }
+  }, [searchParams, setSearchParams, canManageProjects]);
 
   const handleSelectType = (typeName) => {
     setSearchParams((prev) => {
@@ -453,6 +468,7 @@ const ProjectsPage = () => {
       const count = res.data?.archivedTasksCount || 0;
       setProjects((prev) => prev.filter((p) => p._id !== id));
       window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
       toast.success(
         count > 0
           ? `Proyecto archivado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
@@ -469,6 +485,7 @@ const ProjectsPage = () => {
       const count = res.data?.restoredTasksCount || 0;
       setProjects((prev) => prev.filter((p) => p._id !== id));
       window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
       toast.success(
         count > 0
           ? `Proyecto restaurado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
@@ -485,6 +502,7 @@ const ProjectsPage = () => {
     } else {
       setProjects((prev) => prev.map((p) => (p._id === savedProject._id ? savedProject : p)));
     }
+    window.dispatchEvent(new CustomEvent("thinkboard:projects-updated"));
     setIsModalOpen(false);
   };
 
@@ -516,8 +534,7 @@ const ProjectsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col pb-12">
-      <Navbar />
+    <div className="min-h-full bg-canvas flex flex-col pb-12">
       <div className="w-full px-3 sm:px-6 py-6 flex-1">
         
         {/* Header */}

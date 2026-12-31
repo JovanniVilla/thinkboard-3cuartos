@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from "react-router";
 import ProtectedRoute from "./components/ProtectedRoute";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import ModalRouteShell from "./components/ModalRouteShell";
+import AppLayout from "./components/AppLayout";
 import { useTheme } from "./lib/ThemeContext";
 import IdleModal from "./components/timetracking/IdleModal";
 
@@ -80,12 +81,12 @@ const App = () => {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
-            {/* Protected routes */}
-            <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-            <Route
-              path="/note/:id"
-              element={
-                <ProtectedRoute>
+            {/* Protected workspace routes with persistent sidebar */}
+            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+              <Route path="/" element={<HomePage />} />
+              <Route
+                path="/note/:id"
+                element={
                   <ModalRouteShell>
                     <RouteErrorBoundary>
                       <Suspense fallback={<ModalLoader />}>
@@ -93,13 +94,11 @@ const App = () => {
                       </Suspense>
                     </RouteErrorBoundary>
                   </ModalRouteShell>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/create"
-              element={
-                <ProtectedRoute>
+                }
+              />
+              <Route
+                path="/create"
+                element={
                   <ModalRouteShell>
                     <RouteErrorBoundary>
                       <Suspense fallback={<ModalLoader />}>
@@ -107,11 +106,11 @@ const App = () => {
                       </Suspense>
                     </RouteErrorBoundary>
                   </ModalRouteShell>
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/projects" element={<ProtectedRoute noClient><ProjectsPage /></ProtectedRoute>} />
-            <Route path="/projects/:id" element={<ProtectedRoute noClient><ProjectDetailPage /></ProtectedRoute>} />
+                }
+              />
+              <Route path="/projects" element={<ProtectedRoute noClient><ProjectsPage /></ProtectedRoute>} />
+              <Route path="/projects/:id" element={<ProtectedRoute noClient><ProjectDetailPage /></ProtectedRoute>} />
+            </Route>
             <Route path="/profile" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
             <Route path="/board-settings" element={<ProtectedRoute adminOnly><BoardSettingsPage /></ProtectedRoute>} />
           </Routes>

@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router";
-import Navbar from "../components/Navbar";
 import RateLimitedUI from "../components/RateLimitedUI";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
@@ -405,8 +404,7 @@ const HomePage = () => {
     });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden pb-4 bg-canvas">
-      <Navbar />
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden pb-4 bg-canvas">
 
       {isRateLimited && <RateLimitedUI />}
 

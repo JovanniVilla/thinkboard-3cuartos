@@ -1,13 +1,13 @@
 import { Link, useNavigate, useLocation } from "react-router";
 import { getModalState } from "../lib/modalRoutes";
-import { PlusIcon, SettingsIcon, UserRoundCogIcon, LogOutIcon, UserIcon, ShieldIcon, FolderKeyIcon } from "lucide-react";
+import { PlusIcon, SettingsIcon, UserRoundCogIcon, LogOutIcon, UserIcon, ShieldIcon, FolderKeyIcon, MenuIcon } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../lib/AuthContext";
 import { useBoardConfig } from "../lib/useBoardConfig";
 import toast from "react-hot-toast";
 import GlobalTimerWidget from "./timetracking/GlobalTimerWidget";
 
-const Navbar = () => {
+const Navbar = ({ onOpenMobileSidebar, hideDesktopProjectsLink = false } = {}) => {
   const { user, isAdmin, logout } = useAuth();
   const { boardConfig } = useBoardConfig();
   const navigate = useNavigate();
@@ -39,14 +39,27 @@ const Navbar = () => {
   return (
     <header className="bg-base-100 border-b border-outline-subtle w-full sticky top-0 z-40 h-14 shrink-0">
       <div className="w-full h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-            <img src="/logo.png" alt="Logo" className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 rounded-md" />
-            <div className="hidden sm:flex items-baseline gap-2 min-w-0">
-              <h1 className="font-display text-[22px] md:text-[26px] leading-none font-bold text-primary tracking-[-0.02em] truncate max-w-[200px] md:max-w-[300px] group-hover:text-primary-container transition-colors duration-120">
-                {boardConfig?.projectName || "ThinkBoard"}
-              </h1>
-            </div>
-          </Link>
+          <div className="flex items-center gap-2 shrink-0 min-w-0">
+            {onOpenMobileSidebar && (
+              <button
+                type="button"
+                onClick={onOpenMobileSidebar}
+                aria-label="Abrir barra lateral"
+                title="Abrir barra lateral"
+                className="lg:hidden btn btn-ghost btn-sm btn-square rounded-md border border-outline-subtle bg-base-100 text-on-surface-variant hover:bg-base-200 hover:text-primary shrink-0"
+              >
+                <MenuIcon className="size-4" />
+              </button>
+            )}
+            <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 rounded-md" />
+              <div className="hidden sm:flex items-baseline gap-2 min-w-0">
+                <h1 className="font-display text-[22px] md:text-[26px] leading-none font-bold text-primary tracking-[-0.02em] truncate max-w-[200px] md:max-w-[300px] group-hover:text-primary-container transition-colors duration-120">
+                  {boardConfig?.projectName || "ThinkBoard"}
+                </h1>
+              </div>
+            </Link>
+          </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeToggle />
@@ -55,7 +68,7 @@ const Navbar = () => {
               <Link
                 to={"/projects"}
                 aria-current={isProjectsRoute ? "page" : undefined}
-                className={`btn btn-ghost btn-sm btn-square rounded-md border transition-all duration-120 ease-out ${
+                className={`${hideDesktopProjectsLink ? "lg:hidden " : ""}btn btn-ghost btn-sm btn-square rounded-md border transition-all duration-120 ease-out ${
                   isProjectsRoute
                     ? "bg-primary-tint text-on-primary-tint border-primary/40 hover:bg-primary-tint/80"
                     : "border-outline-subtle bg-base-100 text-on-surface-variant hover:bg-base-200 hover:text-primary hover:border-primary/40"
