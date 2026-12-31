@@ -1072,22 +1072,34 @@ const NoteDetailPage = () => {
                 {note.startDate && (
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1">Inicio:</span>
-                    <span className="badge badge-lg border border-base-content/10 bg-base-200 gap-1.5 font-medium">
+                    <button
+                      type="button"
+                      onClick={() => setActivePopover((prev) => (prev === "dates" ? null : "dates"))}
+                      className="popover-container badge badge-lg border border-base-content/10 bg-base-200 gap-1.5 font-medium tb-tabular cursor-pointer hover:border-primary/50 hover:brightness-95 transition-all duration-120"
+                      title="Editar fecha de inicio"
+                      aria-label="Editar fecha de inicio"
+                    >
                       <CalendarIcon className="size-3.5 opacity-70" />
                       {new Date(note.startDate).toLocaleString("es-ES", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
-                    </span>
+                    </button>
                   </div>
                 )}
                 {note.dueDate && (
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-base-content/50 block mb-1">Vencimiento:</span>
-                    <span className={`badge badge-lg border gap-1.5 font-medium ${note.completedAt ? "bg-success/20 text-success border-success/30" :
-                      new Date(note.dueDate) < new Date() ? "bg-error/20 text-error border-error/30" : "bg-base-200 border-base-content/10"
-                      }`}>
+                    <button
+                      type="button"
+                      onClick={() => setActivePopover((prev) => (prev === "dates" ? null : "dates"))}
+                      className={`popover-container badge badge-lg border gap-1.5 font-medium tb-tabular cursor-pointer hover:border-primary/50 hover:brightness-95 transition-all duration-120 ${note.completedAt ? "bg-success/20 text-success border-success/30" :
+                        new Date(note.dueDate) < new Date() ? "bg-error/20 text-error border-error/30" : "bg-base-200 border-base-content/10"
+                        }`}
+                      title="Editar fecha de vencimiento"
+                      aria-label="Editar fecha de vencimiento"
+                    >
                       <CalendarIcon className="size-3.5 opacity-70" />
                       {new Date(note.dueDate).toLocaleString("es-ES", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                       {note.completedAt && <CheckIcon className="size-3.5" />}
-                    </span>
+                    </button>
                   </div>
                 )}
               </div>
