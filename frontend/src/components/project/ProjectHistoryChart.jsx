@@ -371,7 +371,7 @@ const ProjectHistoryChart = ({ project, tasks = [], doneStatuses = [] }) => {
               <div
                 role="dialog"
                 aria-label="Filtrar rango de fechas"
-                className="absolute right-0 top-full mt-2 w-72 sm:w-80 z-40 bg-surface-lowest border border-outline-subtle rounded-lg shadow-lg p-3.5 space-y-3"
+                className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[min(18rem,calc(100vw-4.5rem))] sm:w-80 z-40 bg-surface-lowest border border-outline-subtle rounded-lg shadow-lg p-3.5 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-base-content">
@@ -413,8 +413,8 @@ const ProjectHistoryChart = ({ project, tasks = [], doneStatuses = [] }) => {
                 <div className="h-px bg-outline-subtle/60" />
 
                 {/* Custom date range inputs */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="min-w-0">
                     <label
                       htmlFor="history-date-from"
                       className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant block mb-1"
@@ -426,10 +426,10 @@ const ProjectHistoryChart = ({ project, tasks = [], doneStatuses = [] }) => {
                       type="date"
                       value={filterMode === "custom" ? customFrom : chartData.activeFromStr}
                       onChange={(e) => handleCustomFromChange(e.target.value)}
-                      className="input input-xs input-bordered h-8 w-full rounded-md bg-surface-low border-outline-subtle text-xs tb-tabular focus:border-primary focus:outline-none"
+                      className="input input-xs input-bordered h-8 w-full min-w-0 rounded-md bg-surface-low border-outline-subtle text-xs tb-tabular focus:border-primary focus:outline-none"
                     />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label
                       htmlFor="history-date-to"
                       className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant block mb-1"
@@ -441,7 +441,7 @@ const ProjectHistoryChart = ({ project, tasks = [], doneStatuses = [] }) => {
                       type="date"
                       value={filterMode === "custom" ? customTo : chartData.activeToStr}
                       onChange={(e) => handleCustomToChange(e.target.value)}
-                      className="input input-xs input-bordered h-8 w-full rounded-md bg-surface-low border-outline-subtle text-xs tb-tabular focus:border-primary focus:outline-none"
+                      className="input input-xs input-bordered h-8 w-full min-w-0 rounded-md bg-surface-low border-outline-subtle text-xs tb-tabular focus:border-primary focus:outline-none"
                     />
                   </div>
                 </div>
