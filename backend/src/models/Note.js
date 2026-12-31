@@ -121,6 +121,7 @@ const noteSchema = new mongoose.Schema(
       default: 0, // En horas
     },
     archived: { type: Boolean, default: false },
+    archivedByProject: { type: Boolean, default: false },
   },
   { timestamps: true } // createdAt, updatedAt
 );

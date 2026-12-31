@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
-import { PenIcon, Trash2Icon, LinkIcon, FolderIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon, UserIcon } from "lucide-react";
+import { PenIcon, ArchiveIcon, RotateCcwIcon, LinkIcon, FolderIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon, UserIcon } from "lucide-react";
 import { isTaskCompleted } from "../lib/utils";
 import { useAuth } from "../lib/AuthContext";
 import { useTheme } from "../lib/ThemeContext";
@@ -11,7 +11,18 @@ const getInitials = (name = "") => {
   return name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 };
 
-const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [], canManageProjects, openEditModal, handleDelete, onFilterByType }) => {
+const ProjectListView = ({
+  projects,
+  projectStatuses,
+  doneStatuses,
+  accounts = [],
+  canManageProjects,
+  openEditModal,
+  handleArchive,
+  handleRestore,
+  isArchivedView = false,
+  onFilterByType,
+}) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const { isDark } = useTheme();
@@ -130,7 +141,21 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [
                     <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: project.color || "#0037B0" }} />
                   </td>
                   <td>
-                    <div className="font-semibold text-sm text-base-content">{project.name}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-sm text-base-content">{project.name}</span>
+                      {isArchivedView && (
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0"
+                          style={{
+                            backgroundColor: "var(--tb-warning-container)",
+                            color: "var(--tb-on-warning-container)",
+                          }}
+                        >
+                          <ArchiveIcon className="size-2.5" />
+                          Archivado
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -211,22 +236,41 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [
                   </td>
                   {canManageProjects && (
                     <td className="text-right">
-                      <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); openEditModal(project); }} 
-                          className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-primary"
-                          title="Editar"
-                        >
-                          <PenIcon className="size-4" />
-                        </button>
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); handleDelete(project._id); }} 
-                          className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-error"
-                          title="Eliminar"
-                        >
-                          <Trash2Icon className="size-4" />
-                        </button>
-                      </div>
+                      {isArchivedView ? (
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRestore?.(project._id);
+                            }}
+                            className="btn btn-xs btn-primary gap-1 rounded-md"
+                            title="Restaurar proyecto"
+                          >
+                            <RotateCcwIcon className="size-3.5" />
+                            <span>Restaurar</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex justify-end gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                          <button 
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); openEditModal(project); }} 
+                            className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-primary"
+                            title="Editar"
+                          >
+                            <PenIcon className="size-4" />
+                          </button>
+                          <button 
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); handleArchive?.(project._id); }} 
+                            className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-error"
+                            title="Archivar proyecto"
+                          >
+                            <ArchiveIcon className="size-4" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                   )}
                 </tr>

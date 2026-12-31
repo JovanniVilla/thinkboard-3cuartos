@@ -1,5 +1,6 @@
 import Project from "../models/Project.js";
 import Note from "../models/Note.js";
+import { syncTaskFilesStatus } from "../utils/fileSync.js";
 import {
   generateActivityId,
   mergeProjectWithTaskActivities,
@@ -10,14 +11,16 @@ async function formatMergedProjectResponse(projectDoc, includeTasks = false) {
     .populate("size")
     .sort({ createdAt: -1 });
 
-  const activeTasks = allProjectNotes.filter((n) => !n.archived);
+  const visibleTasks = projectDoc.archived
+    ? allProjectNotes.filter((n) => !n.archived || n.archivedByProject)
+    : allProjectNotes.filter((n) => !n.archived);
   const merged = mergeProjectWithTaskActivities(
     projectDoc.toObject(),
     allProjectNotes
   );
 
   if (includeTasks) {
-    return { ...merged, tasks: activeTasks };
+    return { ...merged, tasks: visibleTasks };
   }
   return merged;
 }
@@ -37,14 +40,24 @@ export async function getProjectById(req, res) {
 
 export async function getAllProjects(req, res) {
   try {
-    const matchStage = {};
-    if (req.user && req.user.role === "client") {
+    const wantsArchived = req.query.archived === "true";
+    const isClient = req.user && req.user.role === "client";
+    const showArchived = wantsArchived && !isClient;
+
+    const matchStage = {
+      archived: showArchived ? true : { $ne: true },
+    };
+    if (isClient) {
       if (req.user.assignedProjects && req.user.assignedProjects.length > 0) {
         matchStage._id = { $in: req.user.assignedProjects };
       } else {
         matchStage._id = { $in: [] };
       }
     }
+
+    const notesArchivedMatch = showArchived
+      ? { $or: [{ archived: { $ne: true } }, { archivedByProject: true }] }
+      : { archived: { $ne: true } };
 
     const projects = await Project.aggregate([
       { $match: matchStage },
@@ -56,7 +69,7 @@ export async function getAllProjects(req, res) {
             {
               $match: {
                 $expr: { $eq: ["$project", "$$projectId"] },
-                archived: { $ne: true },
+                ...notesArchivedMatch,
               },
             },
           ],
@@ -75,7 +88,7 @@ export async function getAllProjects(req, res) {
         },
       },
       {
-        $sort: { createdAt: -1 },
+        $sort: showArchived ? { archivedAt: -1, updatedAt: -1 } : { createdAt: -1 },
       },
     ]);
     res.status(200).json(projects);
@@ -416,10 +429,141 @@ export async function deleteProject(req, res) {
       return res.status(404).json({ message: "Proyecto no encontrado" });
     }
 
-    await Project.findByIdAndDelete(req.params.id);
-    res.status(200).json({ message: "Proyecto eliminado correctamente" });
+    if (project.archived) {
+      return res.status(200).json({
+        message: "El proyecto ya está archivado",
+        archivedTasksCount: 0,
+        project,
+      });
+    }
+
+    const activeTasks = await Note.find(
+      { project: project._id, archived: { $ne: true } },
+      "_id"
+    ).lean();
+    const actor = req.user?.name || "Usuario";
+    const now = new Date();
+
+    if (activeTasks.length > 0) {
+      const taskIds = activeTasks.map((t) => t._id);
+      await Note.updateMany(
+        { _id: { $in: taskIds } },
+        {
+          $set: { archived: true, archivedByProject: true },
+          $push: {
+            activities: {
+              id: generateActivityId(),
+              type: "action",
+              text: `${actor} archivó la tarea al archivar el proyecto "${project.name}"`,
+              user: actor,
+              createdAt: now,
+            },
+          },
+        }
+      );
+      await Promise.all(
+        taskIds.map((taskId) => syncTaskFilesStatus(taskId, "archived"))
+      );
+    }
+
+    if (!Array.isArray(project.activities)) project.activities = [];
+    project.archived = true;
+    project.archivedAt = now;
+    project.activities.push({
+      id: generateActivityId(),
+      type: "project_action",
+      text:
+        activeTasks.length > 0
+          ? `Archivó el proyecto junto con ${activeTasks.length} ${
+              activeTasks.length === 1 ? "tarea activa" : "tareas activas"
+            }`
+          : "Archivó el proyecto",
+      user: actor,
+      createdAt: now,
+    });
+
+    const archivedProject = await project.save();
+    res.status(200).json({
+      message: "Proyecto archivado correctamente",
+      archivedTasksCount: activeTasks.length,
+      project: archivedProject,
+    });
   } catch (error) {
     console.error("Error in deleteProject controller", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
+export async function restoreProject(req, res) {
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ message: "Proyecto no encontrado" });
+    }
+
+    if (!project.archived) {
+      const responseData = await formatMergedProjectResponse(project, true);
+      return res.status(200).json({
+        message: "El proyecto ya está activo",
+        restoredTasksCount: 0,
+        project: responseData,
+      });
+    }
+
+    const cascadeTasks = await Note.find(
+      { project: project._id, archived: true, archivedByProject: true },
+      "_id"
+    ).lean();
+    const actor = req.user?.name || "Usuario";
+    const now = new Date();
+
+    if (cascadeTasks.length > 0) {
+      const taskIds = cascadeTasks.map((t) => t._id);
+      await Note.updateMany(
+        { _id: { $in: taskIds } },
+        {
+          $set: { archived: false, archivedByProject: false },
+          $push: {
+            activities: {
+              id: generateActivityId(),
+              type: "action",
+              text: `${actor} restauró la tarea al restaurar el proyecto "${project.name}"`,
+              user: actor,
+              createdAt: now,
+            },
+          },
+        }
+      );
+      await Promise.all(
+        taskIds.map((taskId) => syncTaskFilesStatus(taskId, "active"))
+      );
+    }
+
+    if (!Array.isArray(project.activities)) project.activities = [];
+    project.archived = false;
+    project.archivedAt = null;
+    project.activities.push({
+      id: generateActivityId(),
+      type: "project_action",
+      text:
+        cascadeTasks.length > 0
+          ? `Restauró el proyecto archivado junto con ${cascadeTasks.length} ${
+              cascadeTasks.length === 1 ? "tarea" : "tareas"
+            }`
+          : "Restauró el proyecto archivado",
+      user: actor,
+      createdAt: now,
+    });
+
+    const restoredProject = await project.save();
+    const responseData = await formatMergedProjectResponse(restoredProject, true);
+    res.status(200).json({
+      message: "Proyecto restaurado correctamente",
+      restoredTasksCount: cascadeTasks.length,
+      project: responseData,
+    });
+  } catch (error) {
+    console.error("Error in restoreProject controller", error);
     res.status(500).json({ message: "Internal server error" });
   }
 }

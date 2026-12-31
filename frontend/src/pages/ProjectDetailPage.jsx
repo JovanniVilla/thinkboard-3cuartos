@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import {
+  ArchiveIcon,
   ChevronDownIcon,
   Columns3Icon,
   FileTextIcon,
@@ -13,10 +14,10 @@ import {
   MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
+  RotateCcwIcon,
   SparklesIcon,
   SunIcon,
   TargetIcon,
-  Trash2Icon,
   XIcon,
 } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
@@ -350,17 +351,47 @@ const ProjectDetailPage = () => {
     }
   };
 
-  const handleDeleteProject = async () => {
+  const handleArchiveProject = async () => {
     setMenuOpen(false);
-    if (!window.confirm("¿Estás seguro de que deseas eliminar este proyecto?"))
+    if (
+      !window.confirm(
+        "¿Estás seguro de que deseas archivar este proyecto? Sus tareas activas también se archivarán y podrás restaurarlo después desde Proyectos archivados."
+      )
+    )
       return;
     try {
-      await api.delete(`/projects/${id}`);
-      toast.success("Proyecto eliminado");
+      const res = await api.delete(`/projects/${id}`);
+      const count = res.data?.archivedTasksCount || 0;
+      window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      toast.success(
+        count > 0
+          ? `Proyecto archivado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
+          : "Proyecto archivado"
+      );
       navigate("/projects");
     } catch (error) {
-      console.error("Error deleting project:", error);
-      toast.error("Error al eliminar el proyecto");
+      console.error("Error archiving project:", error);
+      toast.error("Error al archivar el proyecto");
+    }
+  };
+
+  const handleRestoreProject = async () => {
+    setMenuOpen(false);
+    try {
+      const res = await api.patch(`/projects/${id}/restore`);
+      const { tasks: restoredTasks, ...projectData } = res.data.project || {};
+      setProject(projectData);
+      setTasks(restoredTasks || []);
+      const count = res.data?.restoredTasksCount || 0;
+      window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      toast.success(
+        count > 0
+          ? `Proyecto restaurado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
+          : "Proyecto restaurado"
+      );
+    } catch (error) {
+      console.error("Error restoring project:", error);
+      toast.error("Error al restaurar el proyecto");
     }
   };
 
@@ -587,15 +618,17 @@ const ProjectDetailPage = () => {
               <span className="hidden md:inline">Ver en tablero</span>
             </Link>
 
-            <Link
-              to={`/create?projectId=${project._id}`}
-              state={{ returnTo: `/projects/${project._id}` }}
-              className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md bg-primary text-primary-content hover:bg-primary-container text-xs font-semibold transition-colors duration-120"
-              title="Nueva tarea"
-            >
-              <PlusIcon className="size-4" />
-              <span className="hidden sm:inline">Nueva tarea</span>
-            </Link>
+            {!project.archived && (
+              <Link
+                to={`/create?projectId=${project._id}`}
+                state={{ returnTo: `/projects/${project._id}` }}
+                className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md bg-primary text-primary-content hover:bg-primary-container text-xs font-semibold transition-colors duration-120"
+                title="Nueva tarea"
+              >
+                <PlusIcon className="size-4" />
+                <span className="hidden sm:inline">Nueva tarea</span>
+              </Link>
+            )}
 
             {/* More Options Menu */}
             <div ref={menuRef} className="relative">
@@ -679,15 +712,26 @@ const ProjectDetailPage = () => {
 
                   <div className="h-px bg-outline-subtle/60" />
 
-                  {/* Delete action */}
-                  <button
-                    type="button"
-                    onClick={handleDeleteProject}
-                    className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-semibold text-error hover:bg-error/10 transition-colors"
-                  >
-                    <Trash2Icon className="size-4" />
-                    <span>Eliminar proyecto</span>
-                  </button>
+                  {/* Archive / Restore action */}
+                  {project.archived ? (
+                    <button
+                      type="button"
+                      onClick={handleRestoreProject}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-semibold text-primary hover:bg-primary-tint/50 transition-colors"
+                    >
+                      <RotateCcwIcon className="size-4" />
+                      <span>Restaurar proyecto</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleArchiveProject}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-semibold text-error hover:bg-error/10 transition-colors"
+                    >
+                      <ArchiveIcon className="size-4" />
+                      <span>Archivar proyecto</span>
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -715,6 +759,40 @@ const ProjectDetailPage = () => {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+        {project.archived && (
+          <div
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-lg border"
+            style={{
+              backgroundColor: "var(--tb-warning-container)",
+              color: "var(--tb-on-warning-container)",
+              borderColor: "color-mix(in srgb, var(--tb-warning) 35%, transparent)",
+            }}
+            role="status"
+          >
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+              <ArchiveIcon
+                className="size-4 shrink-0 mt-0.5 sm:mt-0"
+                style={{ color: "var(--tb-warning)" }}
+              />
+              <p className="text-xs sm:text-sm font-medium">
+                Este proyecto está archivado. Sus tareas vinculadas permanecen ocultas del tablero hasta que lo restaures.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleRestoreProject}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold shrink-0 transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: "var(--tb-warning)",
+                color: "var(--tb-on-warning)",
+              }}
+            >
+              <RotateCcwIcon className="size-3.5" />
+              <span>Restaurar proyecto</span>
+            </button>
+          </div>
+        )}
+
         {/* Project Title Row + KPI Strip */}
         <section aria-label="Resumen del proyecto" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2.5">

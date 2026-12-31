@@ -1,9 +1,20 @@
 import { useNavigate } from "react-router";
-import { PenIcon, Trash2Icon, UserIcon, CalendarIcon, LayersIcon } from "lucide-react";
+import { PenIcon, ArchiveIcon, RotateCcwIcon, UserIcon, LayersIcon } from "lucide-react";
 import { isTaskCompleted } from "../lib/utils";
 import { useAuth } from "../lib/AuthContext";
 
-const ProjectGridView = ({ projects, projectStatuses, doneStatuses, accounts = [], canManageProjects, openEditModal, handleDelete, onFilterByType }) => {
+const ProjectGridView = ({
+  projects,
+  projectStatuses,
+  doneStatuses,
+  accounts = [],
+  canManageProjects,
+  openEditModal,
+  handleArchive,
+  handleRestore,
+  isArchivedView = false,
+  onFilterByType,
+}) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
 
@@ -40,32 +51,63 @@ const ProjectGridView = ({ projects, projectStatuses, doneStatuses, accounts = [
             className="bg-base-100 shadow-sm border border-base-content/10 hover:shadow-xl hover:border-primary/20 transition-all duration-300 group overflow-hidden cursor-pointer flex flex-col rounded-[2rem] p-6 relative"
           >
             {/* Top Row: Status Pill & Actions */}
-            <div className="flex items-start justify-between mb-4">
-              <div 
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold"
-                style={{ backgroundColor: statusColor + '15', color: statusColor }}
-              >
-                <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: statusColor }}></div>
-                {project.status || "En planeación"}
+            <div className="flex items-start justify-between gap-2 mb-4">
+              <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                <div 
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold"
+                  style={{ backgroundColor: statusColor + '15', color: statusColor }}
+                >
+                  <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: statusColor }}></div>
+                  {project.status || "En planeación"}
+                </div>
+                {isArchivedView && (
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: "var(--tb-warning-container)",
+                      color: "var(--tb-on-warning-container)",
+                    }}
+                  >
+                    <ArchiveIcon className="size-3" />
+                    Archivado
+                  </span>
+                )}
               </div>
               
               {canManageProjects && (
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-base-100/90 backdrop-blur-sm rounded-full px-1.5 py-1.5 shadow-sm border border-base-content/5 -mt-1 -mr-1">
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); openEditModal(project); }} 
-                    className="btn btn-xs btn-ghost btn-circle text-base-content/50 hover:text-primary"
-                    title="Editar"
+                isArchivedView ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRestore?.(project._id);
+                    }}
+                    className="btn btn-xs btn-primary gap-1 rounded-full shrink-0"
+                    title="Restaurar proyecto"
                   >
-                    <PenIcon className="size-4" />
+                    <RotateCcwIcon className="size-3.5" />
+                    <span>Restaurar</span>
                   </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); handleDelete(project._id); }} 
-                    className="btn btn-xs btn-ghost btn-circle text-base-content/50 hover:text-error"
-                    title="Eliminar"
-                  >
-                    <Trash2Icon className="size-4" />
-                  </button>
-                </div>
+                ) : (
+                  <div className="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity bg-base-100/90 backdrop-blur-sm rounded-full px-1.5 py-1.5 shadow-sm border border-base-content/5 -mt-1 -mr-1 shrink-0">
+                    <button 
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); openEditModal(project); }} 
+                      className="btn btn-xs btn-ghost btn-circle text-base-content/50 hover:text-primary"
+                      title="Editar"
+                    >
+                      <PenIcon className="size-4" />
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); handleArchive?.(project._id); }} 
+                      className="btn btn-xs btn-ghost btn-circle text-base-content/50 hover:text-error"
+                      title="Archivar proyecto"
+                    >
+                      <ArchiveIcon className="size-4" />
+                    </button>
+                  </div>
+                )
               )}
             </div>
             

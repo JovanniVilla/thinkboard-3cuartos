@@ -2,7 +2,8 @@ import { useState, useMemo, useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import { 
   ArrowLeftIcon, PlusIcon, FolderKeyIcon, XIcon,
-  LayoutGridIcon, ListIcon, ColumnsIcon, LayersIcon
+  LayoutGridIcon, ListIcon, ColumnsIcon, LayersIcon,
+  ArchiveIcon, RotateCcwIcon
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../lib/axios";
@@ -359,12 +360,17 @@ const EditProjectModal = ({ project, onSave, onClose }) => {
 };
 
 const ProjectsPage = () => {
-  const { projects, setProjects, loading } = useProjects();
   const { projectTypes } = useProjectTypes();
   const { statuses } = useStatuses();
   const { projectStatuses } = useProjectStatuses();
   const { accounts } = useAccounts();
   const { isAdmin, isTeam } = useAuth();
+  const canManageProjects = isAdmin || isTeam;
+
+  const [showArchived, setShowArchived] = useState(false);
+  const { projects, setProjects, loading } = useProjects({
+    archived: canManageProjects && showArchived,
+  });
   
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedType = searchParams.get("type") || "all";
@@ -440,14 +446,36 @@ const ProjectsPage = () => {
     });
   }, [projects, selectedType, searchQuery]);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("¿Estás seguro de que deseas eliminar este proyecto? Las tareas vinculadas se quedarán sin proyecto.")) return;
+  const handleArchive = async (id) => {
+    if (!window.confirm("¿Estás seguro de que deseas archivar este proyecto? Sus tareas activas también se archivarán y podrás restaurarlo desde la vista de Archivados.")) return;
     try {
-      await api.delete(`/projects/${id}`);
+      const res = await api.delete(`/projects/${id}`);
+      const count = res.data?.archivedTasksCount || 0;
       setProjects((prev) => prev.filter((p) => p._id !== id));
-      toast.success("Proyecto eliminado");
+      window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      toast.success(
+        count > 0
+          ? `Proyecto archivado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
+          : "Proyecto archivado"
+      );
     } catch {
-      toast.error("Error al eliminar el proyecto");
+      toast.error("Error al archivar el proyecto");
+    }
+  };
+
+  const handleRestore = async (id) => {
+    try {
+      const res = await api.patch(`/projects/${id}/restore`);
+      const count = res.data?.restoredTasksCount || 0;
+      setProjects((prev) => prev.filter((p) => p._id !== id));
+      window.dispatchEvent(new CustomEvent("thinkboard:notes-updated"));
+      toast.success(
+        count > 0
+          ? `Proyecto restaurado junto con ${count} ${count === 1 ? "tarea" : "tareas"}`
+          : "Proyecto restaurado"
+      );
+    } catch {
+      toast.error("Error al restaurar el proyecto");
     }
   };
 
@@ -469,8 +497,8 @@ const ProjectsPage = () => {
     setEditingProject(project);
     setIsModalOpen(true);
   };
-  
-  const canManageProjects = isAdmin || isTeam;
+
+  const effectiveViewMode = showArchived && viewMode === "kanban" ? "grid" : viewMode;
 
   const viewProps = {
     projects: filteredProjects,
@@ -480,7 +508,9 @@ const ProjectsPage = () => {
     accounts,
     canManageProjects,
     openEditModal,
-    handleDelete,
+    handleArchive,
+    handleRestore,
+    isArchivedView: showArchived,
     onFilterByType: handleToggleType,
     selectedType
   };
@@ -522,36 +552,67 @@ const ProjectsPage = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-between lg:justify-end gap-3 mt-4 lg:mt-0 w-full lg:w-auto">
+            <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-3 mt-4 lg:mt-0 w-full lg:w-auto flex-wrap">
+              {canManageProjects && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowArchived((prev) => !prev);
+                    handleSelectType("all");
+                    setSearchQuery("");
+                  }}
+                  className={`btn btn-sm h-10 lg:h-10 rounded-2xl gap-1.5 px-3.5 border transition-colors ${
+                    showArchived
+                      ? "bg-primary text-primary-content border-primary"
+                      : "bg-base-100 hover:bg-base-200 text-base-content/75 border-base-content/10"
+                  }`}
+                  title={showArchived ? "Volver a proyectos activos" : "Ver proyectos archivados"}
+                >
+                  {showArchived ? (
+                    <>
+                      <RotateCcwIcon className="size-4" />
+                      <span>Ver activos</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArchiveIcon className="size-4" />
+                      <span>Archivados</span>
+                    </>
+                  )}
+                </button>
+              )}
+
               <div className="flex bg-base-100 rounded-2xl border border-base-content/10 shadow-sm p-1">
                 <button 
-                  className={`btn btn-sm border-none rounded-xl px-3 ${viewMode === "grid" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
+                  className={`btn btn-sm border-none rounded-xl px-3 ${effectiveViewMode === "grid" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
                   onClick={() => setViewMode("grid")}
                   title="Vista de Tarjetas"
                 >
                   <LayoutGridIcon className="size-4" />
                 </button>
                 <button 
-                  className={`btn btn-sm border-none rounded-xl px-3 ${viewMode === "list" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
+                  className={`btn btn-sm border-none rounded-xl px-3 ${effectiveViewMode === "list" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
                   onClick={() => setViewMode("list")}
                   title="Vista de Lista"
                 >
                   <ListIcon className="size-4" />
                 </button>
-                <button 
-                  className={`btn btn-sm border-none rounded-xl px-3 ${viewMode === "kanban" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
-                  onClick={() => setViewMode("kanban")}
-                  title="Vista Kanban"
-                >
-                  <ColumnsIcon className="size-4" />
-                </button>
+                {!showArchived && (
+                  <button 
+                    className={`btn btn-sm border-none rounded-xl px-3 ${viewMode === "kanban" ? "bg-primary text-primary-content hover:bg-primary shadow-sm" : "bg-transparent text-base-content/60 hover:bg-base-200"}`}
+                    onClick={() => setViewMode("kanban")}
+                    title="Vista Kanban"
+                  >
+                    <ColumnsIcon className="size-4" />
+                  </button>
+                )}
               </div>
 
               <div className="hidden lg:block">
                 <ThemeToggle />
               </div>
 
-              {canManageProjects && (
+              {canManageProjects && !showArchived && (
                 <button onClick={openNewModal} className="btn btn-primary shadow-lg shadow-primary/20 rounded-2xl px-6 h-12 lg:h-10">
                   <PlusIcon className="size-5 -mr-1" />
                   <span className="hidden sm:inline">Nuevo Proyecto</span>
@@ -561,6 +622,26 @@ const ProjectsPage = () => {
             </div>
           </div>
         </div>
+
+        {/* Archived View Notice */}
+        {showArchived && (
+          <div
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 mb-6 rounded-xl border"
+            style={{
+              backgroundColor: "var(--tb-warning-container)",
+              color: "var(--tb-on-warning-container)",
+              borderColor: "color-mix(in srgb, var(--tb-warning) 35%, transparent)",
+            }}
+            role="status"
+          >
+            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
+              <ArchiveIcon className="size-4 shrink-0" style={{ color: "var(--tb-warning)" }} />
+              <span>
+                Mostrando proyectos archivados. Puedes restaurar cualquiera para reactivarlo junto con sus tareas archivadas.
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Project Filters Toolbar */}
         {!loading && projects.length > 0 && (
@@ -584,15 +665,34 @@ const ProjectsPage = () => {
         ) : projects.length === 0 ? (
           <div className="text-center py-20 px-4">
             <div className="bg-base-100 inline-block p-8 rounded-3xl border border-base-content/10 shadow-xl">
-              <FolderKeyIcon className="size-16 mx-auto text-base-content/20 mb-4" />
-              <h3 className="text-xl font-bold mb-2">No hay proyectos todavía</h3>
-              <p className="text-base-content/60 max-w-md mx-auto mb-6">
-                Crea un proyecto para empezar a agrupar y organizar las tareas por clientes o iniciativas.
-              </p>
-              {canManageProjects && (
-                <button onClick={openNewModal} className="btn btn-primary">
-                  <PlusIcon className="size-5" /> Crear el primer proyecto
-                </button>
+              {showArchived ? (
+                <>
+                  <ArchiveIcon className="size-16 mx-auto text-base-content/20 mb-4" />
+                  <h3 className="text-xl font-bold mb-2">No hay proyectos archivados</h3>
+                  <p className="text-base-content/60 max-w-md mx-auto mb-6">
+                    Cuando archives un proyecto, aparecerá aquí para que puedas consultarlo o restaurarlo cuando lo necesites.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowArchived(false)}
+                    className="btn btn-primary"
+                  >
+                    <RotateCcwIcon className="size-4" /> Ver proyectos activos
+                  </button>
+                </>
+              ) : (
+                <>
+                  <FolderKeyIcon className="size-16 mx-auto text-base-content/20 mb-4" />
+                  <h3 className="text-xl font-bold mb-2">No hay proyectos todavía</h3>
+                  <p className="text-base-content/60 max-w-md mx-auto mb-6">
+                    Crea un proyecto para empezar a agrupar y organizar las tareas por clientes o iniciativas.
+                  </p>
+                  {canManageProjects && (
+                    <button onClick={openNewModal} className="btn btn-primary">
+                      <PlusIcon className="size-5" /> Crear el primer proyecto
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -624,9 +724,9 @@ const ProjectsPage = () => {
           </div>
         ) : (
           <div className="mt-2">
-            {viewMode === "grid" && <ProjectGridView {...viewProps} />}
-            {viewMode === "list" && <ProjectListView {...viewProps} />}
-            {viewMode === "kanban" && <ProjectKanbanView {...viewProps} />}
+            {effectiveViewMode === "grid" && <ProjectGridView {...viewProps} />}
+            {effectiveViewMode === "list" && <ProjectListView {...viewProps} />}
+            {effectiveViewMode === "kanban" && <ProjectKanbanView {...viewProps} />}
           </div>
         )}
       </div>

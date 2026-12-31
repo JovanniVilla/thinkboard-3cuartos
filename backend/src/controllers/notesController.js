@@ -793,7 +793,10 @@ export async function updateNote(req, res) {
         }),
         ...(timeSpent !== undefined && { timeSpent }),
         completedAt,
-        ...(archived !== undefined && { archived }),
+        ...(archived !== undefined && {
+          archived,
+          ...(archived === false && { archivedByProject: false }),
+        }),
         activities: updatedActivities,
       },
       {
