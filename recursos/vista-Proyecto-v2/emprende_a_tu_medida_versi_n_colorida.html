@@ -1,0 +1,1073 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emprende a tu medida — Proyecto</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#004C22',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#166534',
+        'light-on-primary-container': '#93E0A2',
+        'light-secondary': '#006398',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#5BB8FE',
+        'light-on-secondary-container': '#00476E',
+        'light-tertiary': '#722736',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8F3E4C',
+        'light-on-tertiary-container': '#FFBFC6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF8',
+        'light-on-background': '#191C1B',
+        'light-surface': '#F8FAF8',
+        'light-surface-dim': '#D8DAD9',
+        'light-surface-bright': '#F8FAF8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F2',
+        'light-surface-container': '#ECEEEC',
+        'light-surface-container-high': '#E6E9E7',
+        'light-surface-container-highest': '#E1E3E1',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#DBE5D9',
+        'light-on-surface-variant': '#404940',
+        'light-outline': '#707A6F',
+        'light-outline-variant': '#BFC9BD',
+        'light-inverse-surface': '#2E3130',
+        'light-inverse-on-surface': '#EFF1EF',
+        'light-inverse-primary': '#8BD79B',
+        'dark-primary': '#8BD79B',
+        'dark-on-primary': '#003918',
+        'dark-primary-container': '#166534',
+        'dark-on-primary-container': '#93E0A2',
+        'dark-secondary': '#93CCFF',
+        'dark-on-secondary': '#003351',
+        'dark-secondary-container': '#3198DC',
+        'dark-on-secondary-container': '#001221',
+        'dark-tertiary': '#FFB2BB',
+        'dark-on-tertiary': '#5C1626',
+        'dark-tertiary-container': '#8F3E4C',
+        'dark-on-tertiary-container': '#FFBFC6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111413',
+        'dark-on-background': '#E1E3E1',
+        'dark-surface': '#111413',
+        'dark-surface-dim': '#111413',
+        'dark-surface-bright': '#363A39',
+        'dark-surface-container-lowest': '#0B0F0E',
+        'dark-surface-container-low': '#191C1B',
+        'dark-surface-container': '#1D201F',
+        'dark-surface-container-high': '#272B2A',
+        'dark-surface-container-highest': '#323534',
+        'dark-on-surface': '#E1E3E1',
+        'dark-surface-variant': '#404940',
+        'dark-on-surface-variant': '#BFC9BD',
+        'dark-outline': '#899388',
+        'dark-outline-variant': '#404940',
+        'dark-inverse-surface': '#E1E3E1',
+        'dark-inverse-on-surface': '#2E3130',
+        'dark-inverse-primary': '#1F6C3A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Contextual Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-lg h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">folder_open</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Proyecto</span>
+          </span>
+          <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">EATM</span>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Activo</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-sm bg-light-secondary-container/25 text-light-secondary border border-light-secondary/35 hover:bg-light-secondary-container/40 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">view_kanban</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Ver en tablero</span>
+          </button>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-sm bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Nueva tarea</span>
+          </button>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Más opciones del proyecto" class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_vert</span>
+          </button>
+
+          <span class="h-4 w-px bg-light-outline-variant/60 mx-1" aria-hidden="true"></span>
+
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" aria-label="Cerrar vista del proyecto" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-sm bg-light-error-container/50 text-light-on-error-container hover:bg-light-error-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Cerrar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Project Title & Glanceable KPI Strip -->
+      <section aria-labelledby="project-title" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 id="project-title" class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+              Emprende a tu medida
+            </h1>
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
+              <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">En Desarrollo</span>
+            </span>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-secondary-container/25 text-light-secondary">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">code</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Desarrollo Web</span>
+          </div>
+        </div>
+
+        <!-- 4-Column Summary Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Tiempo invertido</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary-container/25 text-light-secondary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5 tabular-nums">
+              <span class="font-headline text-headline-md text-light-secondary" data-design-text-token="headline-md">0.72h</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">de 5h estimadas</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full bg-light-secondary rounded-full" style="width: 14.4%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Progreso de tareas</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-success-container text-success">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1.5 tabular-nums">
+              <span class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md">0%</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">0 de 1 completadas</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full bg-success rounded-full" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cronograma</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-warning-container text-warning">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_today</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5 tabular-nums">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">01 dic 2026 - 31 dic 2026</span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Cierre en curso</span>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Responsable</span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-tertiary-container/20 text-light-tertiary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0" data-design-text-token="label-sm">JV</span>
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Jovanni Villalobos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Row: Historical Progress (8 cols) + Tasks by Status (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Historical Task Progress Chart (8 cols) -->
+        <section aria-labelledby="task-history-title" class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-6 flex flex-col justify-between gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">show_chart</span>
+              </span>
+              <div class="flex flex-col gap-0.5">
+                <h2 id="task-history-title" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Avance histórico de tareas</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Cantidad de tareas registradas y completadas a lo largo del tiempo</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                  <span>Tareas totales</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-primary" aria-hidden="true"></span>
+                  <span>Completadas</span>
+                </span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">01 dic – 31 dic 2026</span>
+            </div>
+          </header>
+
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 760 220" class="w-full h-56" role="img" aria-label="Gráfica de avance histórico de tareas: tiempo en el eje X y cantidad de tareas en el eje Y">
+              <defs>
+                <linearGradient id="tasksTotalArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#006398" stop-opacity="0.14"></stop>
+                  <stop offset="100%" stop-color="#006398" stop-opacity="0.0"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Y-Axis Label -->
+              <text x="8" y="16" class="fill-light-on-surface-variant font-label text-label-sm">Tareas</text>
+
+              <!-- Horizontal Grid Lines & Y-Axis Ticks (0, 1, 2) -->
+              <line x1="48" y1="38" x2="736" y2="38" class="stroke-light-outline-variant/40" stroke-dasharray="4 4" stroke-width="1"></line>
+              <text x="36" y="42" text-anchor="end" class="fill-light-on-surface-variant font-mono text-mono-sm tabular-nums">2</text>
+
+              <line x1="48" y1="104" x2="736" y2="104" class="stroke-light-outline-variant/40" stroke-dasharray="4 4" stroke-width="1"></line>
+              <text x="36" y="108" text-anchor="end" class="fill-light-on-surface-variant font-mono text-mono-sm tabular-nums">1</text>
+
+              <line x1="48" y1="170" x2="736" y2="170" class="stroke-light-outline-variant" stroke-width="1"></line>
+              <text x="36" y="174" text-anchor="end" class="fill-light-on-surface-variant font-mono text-mono-sm tabular-nums">0</text>
+
+              <!-- X-Axis Time Labels -->
+              <text x="64" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">01 dic</text>
+              <text x="198" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">08 dic</text>
+              <text x="332" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">15 dic</text>
+              <text x="466" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">22 dic</text>
+              <text x="600" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">29 dic</text>
+              <text x="724" y="198" text-anchor="middle" class="fill-light-on-surface-variant font-body text-body-sm tabular-nums">31 dic</text>
+
+              <!-- Total Tasks Area & Line (0 on 01-08 dic, rises to 1 on 15 dic - 31 dic) -->
+              <path d="M 64 170 L 198 170 L 332 104 L 466 104 L 600 104 L 724 104 L 724 170 Z" fill="url(#tasksTotalArea)"></path>
+              <path d="M 64 170 L 198 170 L 332 104 L 466 104 L 600 104 L 724 104" fill="none" class="stroke-light-secondary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+              <!-- Completed Tasks Line (0 throughout) -->
+              <path d="M 64 170 L 198 170 L 332 170 L 466 170 L 600 170 L 724 170" fill="none" class="stroke-light-primary" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+              <!-- Data Points: Total Tasks -->
+              <circle cx="64" cy="170" r="4" class="fill-light-surface-container-lowest stroke-light-secondary" stroke-width="2"><title>01 dic: 0 tareas totales</title></circle>
+              <circle cx="198" cy="170" r="4" class="fill-light-surface-container-lowest stroke-light-secondary" stroke-width="2"><title>08 dic: 0 tareas totales</title></circle>
+              <circle cx="332" cy="104" r="4.5" class="fill-light-secondary stroke-light-surface-container-lowest" stroke-width="2"><title>15 dic: 1 tarea creada (EATM-1)</title></circle>
+              <circle cx="466" cy="104" r="4" class="fill-light-surface-container-lowest stroke-light-secondary" stroke-width="2"><title>22 dic: 1 tarea total</title></circle>
+              <circle cx="600" cy="104" r="4" class="fill-light-surface-container-lowest stroke-light-secondary" stroke-width="2"><title>29 dic: 1 tarea total</title></circle>
+              <circle cx="724" cy="104" r="4.5" class="fill-light-secondary stroke-light-surface-container-lowest" stroke-width="2"><title>31 dic: 1 tarea total</title></circle>
+
+              <!-- Data Points: Completed Tasks -->
+              <circle cx="724" cy="170" r="4.5" class="fill-light-primary stroke-light-surface-container-lowest" stroke-width="2"><title>31 dic: 0 tareas completadas</title></circle>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Tasks by Status Card (4 cols) -->
+        <section aria-labelledby="tasks-status-title" class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-5 flex flex-col justify-between gap-4">
+          <header class="flex items-center justify-between gap-2 pb-3 border-b border-light-outline-variant/40">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0">
+                <span class="material-symbols-outlined text-[19px]" aria-hidden="true">pie_chart</span>
+              </span>
+              <h2 id="tasks-status-title" class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Tareas por Estado</h2>
+            </div>
+
+            <!-- Chart View Switcher (Donut / Bar) -->
+            <div role="group" aria-label="Tipo de gráfica" class="inline-flex items-center p-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/50 gap-0.5 shrink-0">
+              <button type="button" id="status-view-donut" aria-pressed="true" aria-label="Vista de dona" class="status-view-btn inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-secondary text-light-on-secondary shadow-sm transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pie_chart</span>
+              </button>
+              <button type="button" id="status-view-bar" aria-pressed="false" aria-label="Vista de barras" class="status-view-btn inline-flex items-center justify-center w-7 h-7 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bar_chart</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Donut Chart View -->
+          <div id="status-donut-panel" class="flex items-center justify-center py-1">
+            <div class="relative w-32 h-32 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img" aria-label="Distribución de tareas por estado: 1 tarea total">
+                <circle cx="60" cy="60" r="46" fill="none" class="stroke-light-surface-container" stroke-width="14"></circle>
+                <circle cx="60" cy="60" r="46" fill="none" class="stroke-light-on-surface-variant" stroke-width="14" stroke-dasharray="289" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="font-headline text-headline-md text-light-on-surface leading-none tabular-nums" data-design-text-token="headline-md">1</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider mt-1" data-design-text-token="label-sm">TAREA</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Chart View (Hidden by default) -->
+          <div id="status-bar-panel" hidden class="flex flex-col justify-center gap-2 py-2">
+            <div class="flex items-center gap-2">
+              <span class="w-20 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">BackLog</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+                <div class="h-full bg-light-on-surface-variant rounded-full" style="width: 100%;"></div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">1</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-20 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pendiente</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-container overflow-hidden"></div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-20 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">En Progreso</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-container overflow-hidden"></div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-20 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">En Revision</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-container overflow-hidden"></div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-20 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Completado</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-container overflow-hidden"></div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0</span>
+            </div>
+          </div>
+
+          <!-- Status Legend List -->
+          <ul class="flex flex-col gap-1.5 text-body-sm">
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-on-surface-variant shrink-0" aria-hidden="true"></span>
+                <span>BackLog</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">1</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">(100%)</span>
+              </span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                <span>Pendiente</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">0</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">(0%)</span>
+              </span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-secondary shrink-0" aria-hidden="true"></span>
+                <span>En Progreso</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">0</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">(0%)</span>
+              </span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-tertiary shrink-0" aria-hidden="true"></span>
+                <span>En Revision</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">0</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">(0%)</span>
+              </span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                <span>Completado</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 tabular-nums">
+                <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">0</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">(0%)</span>
+              </span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- Balanced 2-Column Workspace + Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Main Workspace (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+          <!-- Objective & Description Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-6 flex flex-col gap-5">
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-success-container text-success shrink-0">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">track_changes</span>
+                  </span>
+                  <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Objetivo principal</h2>
+                </div>
+                <button type="button" id="smarter-toggle" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-success-container text-on-success-container hover:bg-success-container/80 transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_awesome</span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Guía SMARTER</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">expand_more</span>
+                </button>
+              </div>
+              <p class="font-body text-body-lg text-light-on-surface text-pretty max-w-prose" data-design-text-token="body-lg">
+                Creación de una página web para la venta del libro de Emprende a tu medida.
+              </p>
+              <div id="smarter-hint" hidden class="p-3 rounded-sm bg-success-container/40 text-on-success-container font-body text-body-sm">
+                Asegura que el objetivo sea Específico, Medible, Alcanzable, Relevante, con Tiempo definido, Evaluable y Reajustable.
+              </div>
+            </div>
+
+            <div class="h-px bg-light-outline-variant/50" aria-hidden="true"></div>
+
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+                </span>
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Descripción</h3>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty max-w-prose" data-design-text-token="body-md">
+                Se debe crear una landing page para la venta del libro «Emprende a tu medida» utilizando los colores y la información oficial del libro.
+              </p>
+            </div>
+          </article>
+
+          <!-- Tasks Card (with integrated status breakdown) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-6 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                </span>
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Tareas del proyecto</h2>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-light-secondary text-light-on-secondary tabular-nums">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">1</span>
+                </span>
+              </div>
+
+              <!-- Integrated Status Summary Pills & Action -->
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 tabular-nums">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Pendiente: 1</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container/25 text-light-secondary whitespace-nowrap">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">En progreso: 0</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container whitespace-nowrap">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Completado: 0</span>
+                  </span>
+                </div>
+                <button type="button" aria-label="Agregar tarea" title="Agregar tarea" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-secondary text-light-on-secondary shadow-sm hover:bg-light-secondary/90 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Task List -->
+            <div class="flex flex-col gap-2">
+              <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-light-surface-container-low border border-light-outline-variant/50 rounded-sm px-4 py-3 flex items-center justify-between gap-4 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                  <span class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0 tabular-nums" data-design-text-token="mono-sm">EATM-1</span>
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Realizar despliegue de la landing page</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container shrink-0 tabular-nums" title="Checklist de la tarea">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_box</span>
+                    <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">4/6</span>
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Pendiente</span>
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Medio</span>
+                  <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm" title="Jovanni Villalobos">JV</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Scope (Alcances) Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-6 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-success-container text-success shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">flag</span>
+                </span>
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Alcances del proyecto</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">8 entregables</span>
+            </header>
+
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Creación y desarrollo de landing page del libro</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Despliegue en hosting</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Conexión del dominio</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Conexión con pasarelas de pagos</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Revisión de los textos</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Integración con Pixel</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Integración con Google Analytics</span>
+              </li>
+              <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                <span class="material-symbols-outlined text-[16px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                <span>Monitoreo de tráfico en la web</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Acceptance Criteria Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm rounded p-6 flex flex-col gap-4">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-sm bg-light-tertiary-container/20 text-light-tertiary shrink-0">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+                </span>
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Criterios de aceptación</h2>
+                <span id="criteria-count-badge" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-light-tertiary-container/20 text-light-tertiary font-label text-label-sm tabular-nums" data-design-text-token="label-sm">0 / 6</span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button type="button" id="toggle-completed-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-light-secondary-container/25 text-light-secondary border border-light-secondary/30 hover:bg-light-secondary-container/40 font-label text-label-sm transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility_off</span>
+                  <span data-design-text-token="label-sm">Ocultar completados</span>
+                </button>
+                <span id="criteria-percent" class="font-mono text-mono-sm text-light-tertiary tabular-nums" data-design-text-token="mono-sm">0%</span>
+              </div>
+            </header>
+
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+              <div id="criteria-progress-bar" class="h-full bg-light-tertiary rounded-full transition-colors duration-state-change" style="width: 0%;"></div>
+            </div>
+
+            <div id="criteria-list" class="flex flex-col gap-2">
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Diseño de sitio web aprobado por el cliente</span>
+                </span>
+              </label>
+
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Despliegue del sitio web en el hosting</span>
+                </span>
+              </label>
+
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Estructura del sitio enfocada a la venta de libros</span>
+                </span>
+              </label>
+
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Compras habilitadas directamente desde la página</span>
+                </span>
+              </label>
+
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Integración de pasarelas de pago con Stripe</span>
+                </span>
+              </label>
+
+              <label class="criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span class="flex items-center gap-3">
+                  <input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Integración de pasarelas de pago con Mercado Pago</span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Add Criterion Inline Form -->
+            <form id="add-criterion-form" class="flex items-center gap-2 pt-1">
+              <input id="new-criterion-input" type="text" placeholder="Añadir criterio de aceptación..." aria-label="Añadir criterio de aceptación" class="flex-1 px-3 py-2 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-light-secondary text-light-on-secondary shadow-sm hover:bg-light-secondary/90 font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[17px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Añadir</span>
+              </button>
+            </form>
+          </article>
+
+        </div>
+
+        <!-- Right Inspector & Activity Sidebar (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- Consolidated Project Details, Contact, Links & Automation Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-5 flex flex-col gap-5">
+            <!-- Contact Section -->
+            <section class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-title-md text-light-on-surface flex items-center gap-2" data-design-text-token="title-md">
+                  <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-secondary-container/25 text-light-secondary shrink-0">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">person</span>
+                  </span>
+                  <span>Contacto del proyecto</span>
+                </h2>
+                <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-secondary-container/25 text-light-on-secondary-container hover:bg-light-secondary-container/40 transition-colors duration-state-change ease-state-change font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">edit</span>
+                  <span data-design-text-token="label-sm">Editar</span>
+                </button>
+              </div>
+              <div class="p-3 rounded-sm bg-light-secondary-container/10 border border-light-secondary-container/40 flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">BACKS</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container/30 text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">CEO</span>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Sin teléfono ni correo registrados</span>
+              </div>
+            </section>
+
+            <div class="h-px bg-light-outline-variant/50" aria-hidden="true"></div>
+
+            <!-- Quick Links Section -->
+            <section class="flex flex-col gap-2.5">
+              <h2 class="font-title text-title-md text-light-on-surface flex items-center gap-2" data-design-text-token="title-md">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-success-container text-on-success-container shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">link</span>
+                </span>
+                <span>Enlaces rápidos</span>
+              </h2>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-sm bg-success-container/35 border border-success-container">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-success text-on-success shrink-0">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">folder</span>
+                    </span>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Carpeta en Drive</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">drive.google.com/folders/1MI1haF...</span>
+                    </div>
+                  </div>
+                  <button type="button" id="copy-drive-btn" aria-label="Copiar enlace de Drive" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest border border-success/30 text-success hover:bg-success hover:text-on-success transition-colors duration-state-change ease-state-change shrink-0">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                  </button>
+                </div>
+
+                <button type="button" class="flex items-center justify-between gap-2 p-2.5 rounded-sm border border-dashed border-light-secondary bg-light-secondary-container/15 text-light-on-secondary-container hover:bg-light-secondary-container/30 transition-colors duration-state-change ease-state-change">
+                  <span class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">add_link</span>
+                    <span class="font-label text-label-md" data-design-text-token="label-md">Añadir brief del proyecto</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </section>
+
+            <div class="h-px bg-light-outline-variant/50" aria-hidden="true"></div>
+
+            <!-- Automation Section -->
+            <section class="flex flex-col gap-2">
+              <h2 class="font-title text-title-md text-light-on-surface flex items-center gap-2" data-design-text-token="title-md">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-warning-container text-on-warning-container shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">bolt</span>
+                </span>
+                <span>Automatización</span>
+              </h2>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-sm bg-warning-container/35 border border-warning-container">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Asignar nuevas tareas a</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warning text-on-warning font-label text-label-sm" data-design-text-token="label-sm">Jovanni Villalobos</span>
+              </div>
+            </section>
+          </article>
+
+          <!-- Activity Log Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant/60 rounded p-5 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-tertiary-container/20 text-light-tertiary shrink-0">
+                  <span class="material-symbols-outlined text-[19px]" aria-hidden="true">monitoring</span>
+                </span>
+                <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Log de actividad</h2>
+              </div>
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container tabular-nums">
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">15</span>
+              </span>
+            </header>
+
+            <!-- Segmented Filter Tabs -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-3">
+              <div role="tablist" aria-label="Filtro de actividad" class="grid grid-cols-3 p-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant/50 gap-1">
+                <button role="tab" id="tab-todo" aria-selected="true" aria-controls="panel-todo" tabindex="0" data-filter="all" class="activity-tab px-2.5 py-1.5 rounded-sm bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Todo</span>
+                </button>
+                <button role="tab" id="tab-acciones" aria-selected="false" aria-controls="panel-acciones" tabindex="-1" data-filter="action" class="activity-tab px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Acciones</span>
+                </button>
+                <button role="tab" id="tab-notas" aria-selected="false" aria-controls="panel-notas" tabindex="-1" data-filter="note" class="activity-tab px-2.5 py-1.5 rounded-sm text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Notas</span>
+                </button>
+              </div>
+
+              <!-- Timeline Items -->
+              <div id="activity-feed" class="flex flex-col gap-3 max-h-96 overflow-y-auto pr-1">
+                <div class="activity-item flex items-start gap-2.5 pb-3 border-b border-light-outline-variant/40" data-kind="action">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 mt-0.5" data-design-text-token="label-sm">JV</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jovanni Villalobos</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">11:34 a. m.</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                      Agregó criterio: «Integración de pasarelas de pago con Mercado Pago»
+                    </p>
+                  </div>
+                </div>
+
+                <div class="activity-item flex items-start gap-2.5 pb-3 border-b border-light-outline-variant/40" data-kind="action">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 mt-0.5" data-design-text-token="label-sm">JV</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jovanni Villalobos</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">11:34 a. m.</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                      Agregó criterio: «Integración de pasarelas de pago con Stripe»
+                    </p>
+                  </div>
+                </div>
+
+                <div class="activity-item flex items-start gap-2.5 pb-3 border-b border-light-outline-variant/40" data-kind="action">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 mt-0.5" data-design-text-token="label-sm">JV</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jovanni Villalobos</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">11:32 a. m.</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                      Agregó criterio: «Compras habilitadas directamente desde la página»
+                    </p>
+                  </div>
+                </div>
+
+                <div class="activity-item flex items-start gap-2.5" data-kind="action">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 mt-0.5" data-design-text-token="label-sm">JV</span>
+                  <div class="flex flex-col gap-0.5 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jovanni Villalobos</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">11:32 a. m.</span>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                      Agregó criterio: «Estructura del sitio enfocada a la venta de libros»
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comment Composer -->
+            <form id="comment-form" class="flex flex-col gap-2 pt-2 border-t border-light-outline-variant/50">
+              <textarea id="comment-input" rows="2" placeholder="Escribe un comentario del proyecto..." aria-label="Escribe un comentario del proyecto" class="w-full px-3 py-2 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-md resize-none focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+              <div class="flex justify-end">
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-sm bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Comentar</span>
+                </button>
+              </div>
+            </form>
+          </article>
+
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // SMARTER guide toggle
+      var smarterBtn = document.getElementById('smarter-toggle');
+      var smarterHint = document.getElementById('smarter-hint');
+      if (smarterBtn && smarterHint) {
+        smarterBtn.addEventListener('click', function () {
+          smarterHint.hidden = !smarterHint.hidden;
+        });
+      }
+
+      // Criteria checklist progress & hide completed
+      var criteriaList = document.getElementById('criteria-list');
+      var criteriaPercent = document.getElementById('criteria-percent');
+      var criteriaCountBadge = document.getElementById('criteria-count-badge');
+      var criteriaProgressBar = document.getElementById('criteria-progress-bar');
+      var toggleCompletedBtn = document.getElementById('toggle-completed-btn');
+      var hideCompleted = false;
+
+      function updateCriteriaUI() {
+        var items = criteriaList.querySelectorAll('.criteria-item');
+        var total = items.length;
+        var checked = 0;
+        items.forEach(function (item) {
+          var cb = item.querySelector('.criteria-checkbox');
+          var textEl = item.querySelector('span[data-design-text-token="body-md"]');
+          if (cb && cb.checked) {
+            checked++;
+            if (textEl) textEl.classList.add('line-through', 'text-light-on-surface-variant');
+            item.hidden = hideCompleted;
+          } else {
+            if (textEl) textEl.classList.remove('line-through', 'text-light-on-surface-variant');
+            item.hidden = false;
+          }
+        });
+        var pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+        criteriaPercent.textContent = pct + '%';
+        criteriaCountBadge.textContent = checked + ' / ' + total;
+        criteriaProgressBar.style.width = pct + '%';
+      }
+
+      if (criteriaList) {
+        criteriaList.addEventListener('change', function (e) {
+          if (e.target.classList.contains('criteria-checkbox')) {
+            updateCriteriaUI();
+          }
+        });
+      }
+
+      if (toggleCompletedBtn) {
+        toggleCompletedBtn.addEventListener('click', function () {
+          hideCompleted = !hideCompleted;
+          toggleCompletedBtn.querySelector('span').textContent = hideCompleted ? 'Mostrar completados' : 'Ocultar completados';
+          updateCriteriaUI();
+        });
+      }
+
+      // Add new criterion
+      var addCriterionForm = document.getElementById('add-criterion-form');
+      var newCriterionInput = document.getElementById('new-criterion-input');
+      if (addCriterionForm && newCriterionInput) {
+        addCriterionForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = newCriterionInput.value.trim();
+          if (!val) return;
+          var label = document.createElement('label');
+          label.className = 'criteria-item flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-sm bg-light-surface-container-low border border-light-outline-variant/40 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change cursor-pointer';
+          label.innerHTML = '<span class="flex items-center gap-3"><input type="checkbox" class="criteria-checkbox rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md"></span></span>';
+          label.querySelector('span[data-design-text-token="body-md"]').textContent = val;
+          criteriaList.appendChild(label);
+          newCriterionInput.value = '';
+          updateCriteriaUI();
+        });
+      }
+
+      // Activity tabs filter
+      var tabs = document.querySelectorAll('.activity-tab');
+      var activityItems = document.querySelectorAll('.activity-item');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) {
+            var isSelected = t === tab;
+            t.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            t.tabIndex = isSelected ? 0 : -1;
+            if (isSelected) {
+              t.classList.add('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+              t.classList.remove('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+            } else {
+              t.classList.remove('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+              t.classList.add('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+            }
+          });
+          document.querySelectorAll('.activity-item').forEach(function (item) {
+            var kind = item.getAttribute('data-kind');
+            item.hidden = (filter !== 'all' && kind !== filter);
+          });
+        });
+      });
+
+      // Comment composer
+      var commentForm = document.getElementById('comment-form');
+      var commentInput = document.getElementById('comment-input');
+      var activityFeed = document.getElementById('activity-feed');
+      if (commentForm && commentInput && activityFeed) {
+        commentForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = commentInput.value.trim();
+          if (!text) return;
+          var item = document.createElement('div');
+          item.className = 'activity-item flex items-start gap-2.5 pb-3 border-b border-light-outline-variant/40';
+          item.setAttribute('data-kind', 'note');
+          item.innerHTML = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 mt-0.5" data-design-text-token="label-sm">JV</span><div class="flex flex-col gap-0.5 min-w-0 flex-1"><div class="flex items-center justify-between gap-2"><span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Jovanni Villalobos</span><span class="font-body text-body-sm text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="body-sm">Ahora</span></div><p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm"></p></div>';
+          item.querySelector('p').textContent = text;
+          activityFeed.insertBefore(item, activityFeed.firstChild);
+          commentInput.value = '';
+        });
+      }
+
+      // Copy Drive link feedback
+      var copyBtn = document.getElementById('copy-drive-btn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var icon = copyBtn.querySelector('.material-symbols-outlined');
+          if (icon) {
+            icon.textContent = 'check';
+            setTimeout(function () {
+              icon.textContent = 'content_copy';
+            }, 1200);
+          }
+        });
+      }
+      // Tasks by Status chart view toggle (Donut / Bar)
+      var donutBtn = document.getElementById('status-view-donut');
+      var barBtn = document.getElementById('status-view-bar');
+      var donutPanel = document.getElementById('status-donut-panel');
+      var barPanel = document.getElementById('status-bar-panel');
+      if (donutBtn && barBtn && donutPanel && barPanel) {
+        function setStatusView(mode) {
+          var isDonut = mode === 'donut';
+          donutPanel.hidden = !isDonut;
+          barPanel.hidden = isDonut;
+          donutBtn.setAttribute('aria-pressed', isDonut ? 'true' : 'false');
+          barBtn.setAttribute('aria-pressed', isDonut ? 'false' : 'true');
+          if (isDonut) {
+            donutBtn.classList.add('bg-light-secondary', 'text-light-on-secondary', 'shadow-sm');
+            donutBtn.classList.remove('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+            barBtn.classList.remove('bg-light-secondary', 'text-light-on-secondary', 'shadow-sm');
+            barBtn.classList.add('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+          } else {
+            barBtn.classList.add('bg-light-secondary', 'text-light-on-secondary', 'shadow-sm');
+            barBtn.classList.remove('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+            donutBtn.classList.remove('bg-light-secondary', 'text-light-on-secondary', 'shadow-sm');
+            donutBtn.classList.add('text-light-on-surface-variant', 'hover:text-light-on-surface', 'hover:bg-light-surface-container');
+          }
+        }
+        donutBtn.addEventListener('click', function () { setStatusView('donut'); });
+        barBtn.addEventListener('click', function () { setStatusView('bar'); });
+      }
+    })();
+  </script>
+
+
+</body></html>
