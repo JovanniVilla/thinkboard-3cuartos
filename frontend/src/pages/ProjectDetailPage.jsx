@@ -485,15 +485,15 @@ const ProjectDetailPage = () => {
     <div className="min-h-screen bg-canvas flex flex-col">
       {/* Top Contextual Header */}
       <header className="sticky top-0 z-30 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-14 sm:h-16 py-2 sm:py-0 flex items-center justify-between gap-2">
           {/* Left Identity Pills */}
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-low border border-outline-subtle/70 text-xs font-semibold text-on-surface-variant shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-low border border-outline-subtle/70 text-xs font-semibold text-on-surface-variant shrink-0">
               <FolderOpenIcon
                 className="size-3.5"
                 style={{ color: project.color || "var(--tb-primary)" }}
               />
-              <span className="hidden sm:inline">Proyecto</span>
+              <span>Proyecto</span>
             </span>
 
             {/* Inline editable projectKey */}
@@ -514,7 +514,7 @@ const ProjectDetailPage = () => {
                   }
                 }}
                 placeholder="CLAVE"
-                className="w-20 h-7 px-2 rounded-md bg-surface-lowest border border-primary text-xs font-semibold uppercase tb-tabular text-base-content focus:outline-none"
+                className="w-20 h-7 px-2 rounded-md bg-surface-lowest border border-primary text-xs font-semibold uppercase tb-tabular text-base-content focus:outline-none shrink-0"
               />
             ) : (
               <button
@@ -523,7 +523,7 @@ const ProjectDetailPage = () => {
                   setKeyDraft(project.projectKey || "");
                   setEditingKey(true);
                 }}
-                className="px-2 py-0.5 rounded-md bg-surface-mid hover:bg-surface-high border border-outline-subtle/60 text-xs font-semibold text-on-surface-variant hover:text-base-content tb-tabular transition-colors duration-120 shrink-0"
+                className="px-2 py-0.5 rounded-md bg-surface-mid hover:bg-surface-high border border-outline-subtle/60 text-[11px] sm:text-xs font-semibold text-on-surface-variant hover:text-base-content tb-tabular transition-colors duration-120 max-w-[92px] sm:max-w-none truncate"
                 title="Clic para editar la clave del proyecto"
               >
                 {project.projectKey || "+ Clave"}
@@ -538,7 +538,7 @@ const ProjectDetailPage = () => {
                 setProject({ ...project, isActive: next });
                 handleSaveProject({ isActive: next });
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold transition-opacity hover:opacity-85 shrink-0"
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold transition-opacity hover:opacity-85 shrink-0"
               style={
                 isActive
                   ? {
@@ -565,17 +565,17 @@ const ProjectDetailPage = () => {
 
             {saving && (
               <LoaderIcon
-                className="size-3.5 animate-spin text-primary shrink-0 ml-1"
+                className="size-3.5 animate-spin text-primary shrink-0 ml-0.5"
                 aria-label="Guardando cambios"
               />
             )}
           </div>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to={`/?projectId=${project._id}`}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md border text-xs font-semibold transition-colors duration-120 hover:opacity-90"
+              className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md border text-xs font-semibold transition-colors duration-120 hover:opacity-90"
               style={{
                 backgroundColor: "var(--tb-info-container)",
                 color: "var(--tb-on-info-container)",
@@ -590,7 +590,8 @@ const ProjectDetailPage = () => {
             <Link
               to={`/create?projectId=${project._id}`}
               state={{ returnTo: `/projects/${project._id}` }}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-md bg-primary text-primary-content hover:bg-primary-container text-xs font-semibold transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md bg-primary text-primary-content hover:bg-primary-container text-xs font-semibold transition-colors duration-120"
+              title="Nueva tarea"
             >
               <PlusIcon className="size-4" />
               <span className="hidden sm:inline">Nueva tarea</span>
@@ -602,7 +603,7 @@ const ProjectDetailPage = () => {
                 type="button"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-label="Más opciones del proyecto"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-low hover:bg-surface-mid border border-outline-subtle/70 text-on-surface-variant hover:text-base-content transition-colors duration-120"
+                className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-surface-low hover:bg-surface-mid border border-outline-subtle/70 text-on-surface-variant hover:text-base-content transition-colors duration-120"
               >
                 <MoreVerticalIcon className="size-4" />
               </button>
@@ -699,7 +700,7 @@ const ProjectDetailPage = () => {
             <Link
               to="/projects"
               aria-label="Cerrar vista del proyecto"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md text-xs font-semibold transition-colors duration-120 hover:opacity-90"
+              className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md text-xs font-semibold transition-colors duration-120 hover:opacity-90"
               style={{
                 backgroundColor: "color-mix(in srgb, var(--tb-error-container) 55%, transparent)",
                 color: "var(--tb-on-error-container)",
@@ -716,25 +717,26 @@ const ProjectDetailPage = () => {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
         {/* Project Title Row + KPI Strip */}
         <section aria-label="Resumen del proyecto" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
-              <textarea
-                ref={titleTextareaRef}
-                rows={1}
-                value={project.name}
-                onChange={(e) => setProject({ ...project, name: e.target.value })}
-                onBlur={() => handleSaveProject()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    e.currentTarget.blur();
-                  }
-                }}
-                placeholder="Nombre del proyecto..."
-                className="font-display text-2xl sm:text-3xl font-bold text-base-content tracking-tight bg-transparent resize-none overflow-hidden focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/40 min-w-[200px] max-w-full leading-tight"
-                style={{ fieldSizing: "content" }}
-              />
+          <div className="flex flex-col gap-2.5">
+            {/* Row 1: Full-width Project Title */}
+            <textarea
+              ref={titleTextareaRef}
+              rows={1}
+              value={project.name}
+              onChange={(e) => setProject({ ...project, name: e.target.value })}
+              onBlur={() => handleSaveProject()}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+              placeholder="Nombre del proyecto..."
+              className="w-full block font-display text-2xl sm:text-3xl font-bold text-base-content tracking-tight bg-transparent resize-none overflow-hidden focus:outline-none focus:ring-0 placeholder:text-on-surface-variant/40 leading-tight"
+            />
 
+            {/* Row 2: Status (left) and Type (right) */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
               {/* Project Status Dropdown Pill */}
               <div ref={statusMenuRef} className="relative shrink-0">
                 <button
@@ -785,70 +787,70 @@ const ProjectDetailPage = () => {
                   </div>
                 )}
               </div>
-            </div>
 
-            {/* Project Type Dropdown Pill */}
-            <div ref={typeMenuRef} className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setTypeMenuOpen((v) => !v);
-                  setStatusMenuOpen(false);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-opacity hover:opacity-85"
-                style={typePill.style}
-                title="Cambiar tipo de proyecto"
-              >
-                <LayersIcon className="size-3.5" />
-                <span>{project.projectType || "General"}</span>
-                <ChevronDownIcon className="size-3.5 opacity-70" />
-              </button>
+              {/* Project Type Dropdown Pill */}
+              <div ref={typeMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTypeMenuOpen((v) => !v);
+                    setStatusMenuOpen(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold transition-opacity hover:opacity-85"
+                  style={typePill.style}
+                  title="Cambiar tipo de proyecto"
+                >
+                  <LayersIcon className="size-3.5" />
+                  <span>{project.projectType || "General"}</span>
+                  <ChevronDownIcon className="size-3.5 opacity-70" />
+                </button>
 
-              {typeMenuOpen && (
-                <div className="absolute right-0 top-full mt-1.5 w-52 z-40 bg-surface-lowest border border-outline-subtle rounded-lg shadow-lg p-1.5 max-h-64 overflow-y-auto">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProject({ ...project, projectType: "General" });
-                      handleSaveProject({ projectType: "General" });
-                      setTypeMenuOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-medium transition-colors ${
-                      (project.projectType || "General") === "General"
-                        ? "bg-primary-tint text-on-primary-tint"
-                        : "text-base-content hover:bg-surface-low"
-                    }`}
-                  >
-                    <LayersIcon className="size-3.5 opacity-60" />
-                    <span>General</span>
-                  </button>
-                  {projectTypes.map((pt) => {
-                    const selected = project.projectType === pt.name;
-                    return (
-                      <button
-                        key={pt._id}
-                        type="button"
-                        onClick={() => {
-                          setProject({ ...project, projectType: pt.name });
-                          handleSaveProject({ projectType: pt.name });
-                          setTypeMenuOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-medium transition-colors ${
-                          selected
-                            ? "bg-primary-tint text-on-primary-tint"
-                            : "text-base-content hover:bg-surface-low"
-                        }`}
-                      >
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: pt.color }}
-                        />
-                        <span className="truncate">{pt.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                {typeMenuOpen && (
+                  <div className="absolute right-0 top-full mt-1.5 w-52 z-40 bg-surface-lowest border border-outline-subtle rounded-lg shadow-lg p-1.5 max-h-64 overflow-y-auto">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProject({ ...project, projectType: "General" });
+                        handleSaveProject({ projectType: "General" });
+                        setTypeMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-medium transition-colors ${
+                        (project.projectType || "General") === "General"
+                          ? "bg-primary-tint text-on-primary-tint"
+                          : "text-base-content hover:bg-surface-low"
+                      }`}
+                    >
+                      <LayersIcon className="size-3.5 opacity-60" />
+                      <span>General</span>
+                    </button>
+                    {projectTypes.map((pt) => {
+                      const selected = project.projectType === pt.name;
+                      return (
+                        <button
+                          key={pt._id}
+                          type="button"
+                          onClick={() => {
+                            setProject({ ...project, projectType: pt.name });
+                            handleSaveProject({ projectType: pt.name });
+                            setTypeMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-md text-xs font-medium transition-colors ${
+                            selected
+                              ? "bg-primary-tint text-on-primary-tint"
+                              : "text-base-content hover:bg-surface-low"
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{ backgroundColor: pt.color }}
+                          />
+                          <span className="truncate">{pt.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
