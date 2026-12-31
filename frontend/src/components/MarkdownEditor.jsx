@@ -24,7 +24,7 @@ import {
 
 // Toolbar component
 const Toolbar = ({ editor, compact }) => {
-  if (!editor) return null;
+  if (!editor || editor.isDestroyed) return null;
 
   return (
     <div className={`bg-base-200/80 px-3 py-1.5 border-b border-base-content/15 flex flex-wrap items-center gap-1 ${compact ? 'hidden' : ''}`}>
@@ -55,9 +55,9 @@ const Toolbar = ({ editor, compact }) => {
       >
         <StrikethroughIcon className="size-3.5" />
       </button>
-      
+
       <span className="w-px h-4 bg-base-content/15 mx-1" />
-      
+
       <button
         type="button"
         onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
@@ -66,7 +66,7 @@ const Toolbar = ({ editor, compact }) => {
       >
         <HeadingIcon className="size-3.5" />
       </button>
-      
+
       <span className="w-px h-4 bg-base-content/15 mx-1" />
 
       <button
@@ -117,7 +117,7 @@ const Toolbar = ({ editor, compact }) => {
         onClick={() => {
           const previousUrl = editor.getAttributes('link').href;
           const url = window.prompt('URL del enlace:', previousUrl);
-          
+
           if (url === null) return;
           if (url === '') {
             editor.chain().focus().extendMarkRange('link').unsetLink().run();
@@ -134,12 +134,12 @@ const Toolbar = ({ editor, compact }) => {
   );
 };
 
-const MarkdownEditor = ({ 
-  value = "", 
-  onChange, 
-  placeholder = "Escribe aquí...", 
-  minHeight = "min-h-[200px]", 
-  hideFooter = false, 
+const MarkdownEditor = ({
+  value = "",
+  onChange,
+  placeholder = "Escribe aquí...",
+  minHeight = "min-h-[200px]",
+  hideFooter = false,
   compactToolbar = false,
   users = [],
   className = ""
@@ -150,6 +150,7 @@ const MarkdownEditor = ({
   }, [users]);
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         link: false,
@@ -182,28 +183,37 @@ const MarkdownEditor = ({
       },
     },
     onUpdate: ({ editor }) => {
+      if (editor.isDestroyed) return;
       // Serialize content back to Markdown
-      const markdown = editor.storage.markdown.getMarkdown();
-      onChange(markdown);
+      const getMarkdown = editor.storage?.markdown?.getMarkdown;
+      if (typeof getMarkdown === "function") {
+        onChange(getMarkdown());
+      }
     },
   });
 
   // Update editor content if value changes externally (e.g. initialization delay)
   useEffect(() => {
-    if (editor && value !== editor.storage.markdown.getMarkdown()) {
+    if (!editor || editor.isDestroyed) return;
+    const getMarkdown = editor.storage?.markdown?.getMarkdown;
+    if (typeof getMarkdown !== "function") return;
+
+    if (value !== getMarkdown()) {
       // We only update if the external value differs from the editor's markdown,
       // avoiding cursor jumps when typing.
       if (value !== undefined) {
-          editor.commands.setContent(value);
+        editor.commands.setContent(value);
       }
     }
   }, [value, editor]);
 
+  const activeEditor = editor && !editor.isDestroyed ? editor : null;
+
   return (
     <div className={`border border-base-content/20 rounded-xl overflow-hidden bg-base-100 shadow-2xs transition-all focus-within:border-primary/60 ${className}`}>
-      <Toolbar editor={editor} compact={compactToolbar} />
-      <EditorContent editor={editor} />
-      
+      <Toolbar editor={activeEditor} compact={compactToolbar} />
+      <EditorContent editor={activeEditor} />
+
       {/* Footer hint */}
       {!hideFooter && (
         <div className="bg-base-200/40 px-3 py-1.5 border-t border-base-content/10 flex items-center justify-between text-[11px] text-base-content/50">

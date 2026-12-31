@@ -28,6 +28,10 @@ import {
   BriefcaseIcon,
   TelescopeIcon,
   CheckSquareIcon,
+  ExternalLinkIcon,
+  PieChartIcon,
+  BarChart3Icon,
+  ActivityIcon,
 } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
 import { useProjectTypes } from "../lib/useProjectTypes";
@@ -85,12 +89,29 @@ const ProjectDetailPage = () => {
   const [postingComment, setPostingComment] = useState(false);
   const [editingCommentId, setEditingCommentId] = useState(null);
   const [editingCommentText, setEditingCommentText] = useState("");
+  const [activityFilter, setActivityFilter] = useState("all"); // "all" | "actions" | "comments"
+  const activityFeedRef = useRef(null);
+  const [chartType, setChartType] = useState(() => localStorage.getItem("project_tasks_chart_type") || "donut");
+
+  useEffect(() => {
+    localStorage.setItem("project_tasks_chart_type", chartType);
+  }, [chartType]);
 
   const { projectTypes } = useProjectTypes();
   const { projectStatuses } = useProjectStatuses();
   const { accounts } = useAccounts();
   const { statuses } = useStatuses();
   const accountsList = accounts.filter((a) => a.isApproved).map((a) => a.name);
+
+  const getUserColor = (userName, fallback = "#3B82F6") => {
+    if (!userName || userName === "Sin asignar") return null;
+    const normalized = userName.trim().toLowerCase();
+    if (currentUser?.name?.trim().toLowerCase() === normalized && currentUser?.color) {
+      return currentUser.color;
+    }
+    const found = accounts.find((a) => a.name?.trim().toLowerCase() === normalized);
+    return found?.color || fallback;
+  };
 
   const doneStatuses = useMemo(() => {
     const fromCategory = (statuses || []).filter((s) => s.category === "done").map((s) => s.name);
@@ -108,6 +129,55 @@ const ProjectDetailPage = () => {
   }, [tasks, doneStatuses]);
 
   const tasksProgress = tasks.length > 0 ? Math.round((completedTasksCount / tasks.length) * 100) : 0;
+
+  const taskStatusStats = useMemo(() => {
+    const counts = {};
+    tasks.forEach((t) => {
+      const s = t.status || "Pendiente";
+      counts[s] = (counts[s] || 0) + 1;
+    });
+
+    const stats = (statuses || []).map((s) => ({
+      name: s.name,
+      color: s.color || "#6B7280",
+      count: counts[s.name] || 0,
+      percentage: tasks.length > 0 ? Math.round(((counts[s.name] || 0) / tasks.length) * 100) : 0,
+    }));
+
+    Object.keys(counts).forEach((statusName) => {
+      if (!stats.some((s) => s.name === statusName)) {
+        stats.push({
+          name: statusName,
+          color: "#6B7280",
+          count: counts[statusName],
+          percentage: tasks.length > 0 ? Math.round((counts[statusName] / tasks.length) * 100) : 0,
+        });
+      }
+    });
+
+    return stats;
+  }, [tasks, statuses]);
+
+  const filteredActivities = useMemo(() => {
+    const raw = Array.isArray(project?.activities) ? project.activities : [];
+    const sorted = [...raw].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    if (activityFilter === "actions") {
+      return sorted.filter(
+        (act) =>
+          act.type === "task_action" ||
+          act.type === "project_action" ||
+          act.type === "action"
+      );
+    }
+    if (activityFilter === "comments") {
+      return sorted.filter(
+        (act) => act.type === "comment" || act.type === "task_comment"
+      );
+    }
+    return sorted;
+  }, [project?.activities, activityFilter]);
 
   const titleTextareaRef = useRef(null);
 
@@ -153,16 +223,16 @@ const ProjectDetailPage = () => {
       toast.error("El título es obligatorio");
       return;
     }
-    // Only send known editable fields — avoid sending tasks, _id, __v, etc.
+    // Only send known editable fields — avoid sending tasks, activities, _id, __v, etc.
     const {
       name, color, description, scope, acceptanceCriteria, projectType,
       startDate, endDate, objective, status, isActive, projectKey, briefUrl, assignedTo,
-      defaultAssignee, folderUrl, activities, contact,
+      defaultAssignee, folderUrl, contact,
     } = mergedProject;
     const payload = {
       name, color, description, scope, acceptanceCriteria, projectType,
       startDate, endDate, objective, status, isActive, projectKey, briefUrl, assignedTo,
-      defaultAssignee, folderUrl, activities, contact,
+      defaultAssignee, folderUrl, contact,
     };
     setSaving(true);
     try {
@@ -194,22 +264,18 @@ const ProjectDetailPage = () => {
     if (!commentText.trim()) return;
     setPostingComment(true);
 
-    const newActivity = {
-      id: Date.now().toString(),
-      type: "comment",
-      text: commentText.trim(),
-      user: currentUser?.name || "Usuario",
-      createdAt: new Date().toISOString(),
-    };
-
-    const nextActivities = [...(project.activities || []), newActivity];
-
     try {
-      const res = await api.put(`/projects/${id}`, {
-        activities: nextActivities,
+      const res = await api.post(`/projects/${id}/comments`, {
+        text: commentText.trim(),
       });
       setProject(res.data);
       setCommentText("");
+      if (activityFilter === "actions") {
+        setActivityFilter("all");
+      }
+      setTimeout(() => {
+        activityFeedRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      }, 50);
     } catch (error) {
       console.error("Error posting comment", error);
       toast.error("Error al enviar comentario");
@@ -224,19 +290,9 @@ const ProjectDetailPage = () => {
       return;
     }
 
-    const updatedActivities = (project.activities || []).map((act) =>
-      act.id === activityId || act._id === activityId
-        ? {
-            ...act,
-            text: editingCommentText.trim(),
-            editedAt: new Date().toISOString(),
-          }
-        : act,
-    );
-
     try {
-      const res = await api.put(`/projects/${id}`, {
-        activities: updatedActivities,
+      const res = await api.patch(`/projects/${id}/comments/${activityId}`, {
+        text: editingCommentText.trim(),
       });
       setProject(res.data);
       toast.success("Comentario actualizado");
@@ -312,7 +368,7 @@ const ProjectDetailPage = () => {
     <div className="min-h-screen bg-base-200 flex flex-col">
       {/* Top Bar */}
       <div className="sticky top-0 z-30 bg-base-100/90 backdrop-blur-xl border-b border-base-content/10">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 max-w-screen-2xl mx-auto">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 md:px-6 lg:px-8 py-3 w-full">
           <div className="flex items-center gap-3 self-start sm:self-auto">
             <Link to="/projects" className="btn btn-ghost btn-sm gap-2 text-base-content/70 hover:text-base-content hover:bg-base-200">
               <XIcon className="size-4" />
@@ -343,7 +399,7 @@ const ProjectDetailPage = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 w-full max-w-screen-2xl mx-auto p-4 md:p-6 lg:p-8 flex flex-col gap-8">
+      <div className="flex-1 w-full p-4 md:p-6 lg:p-8 flex flex-col gap-6">
         {/* Header Title (Full Width) */}
         <div className="flex flex-col gap-3">
           <textarea
@@ -357,9 +413,9 @@ const ProjectDetailPage = () => {
           />
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* LEFT COLUMN: Main Details */}
-          <div className="flex-1 min-w-0 flex flex-col gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-6 gap-6 items-start">
+          {/* COLUMN 1: Cards del proyecto */}
+          <div className="min-w-0 lg:col-span-2 flex flex-col gap-6">
             {/* Inline Properties Row */}
             <div className="flex flex-wrap items-center gap-4 p-4 bg-base-100 rounded-2xl border border-base-content/10 shadow-sm">
               {/* Status Dropdown */}
@@ -518,11 +574,18 @@ const ProjectDetailPage = () => {
                   role="button"
                   className="btn btn-sm btn-ghost gap-2 border border-base-content/10 hover:border-base-content/30 rounded-xl"
                 >
-                  <div className="avatar placeholder">
-                    <div className="bg-neutral text-neutral-content rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold">
+                  {project.assignedTo && project.assignedTo !== "Sin asignar" ? (
+                    <div
+                      className="rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold text-white shadow-sm shrink-0"
+                      style={{ backgroundColor: getUserColor(project.assignedTo) }}
+                    >
                       <span>{getInitials(project.assignedTo)}</span>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="bg-base-300 text-base-content/50 rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold shrink-0">
+                      <UserIcon className="size-3" />
+                    </div>
+                  )}
                   <span>
                     {project.assignedTo === "Sin asignar"
                       ? "Responsable"
@@ -540,8 +603,12 @@ const ProjectDetailPage = () => {
                         handleSaveProject({ assignedTo: "Sin asignar" });
                         document.activeElement?.blur();
                       }}
+                      className="flex items-center gap-2"
                     >
-                      Sin asignar
+                      <span className="w-5 h-5 rounded-full bg-base-300 flex items-center justify-center text-base-content/50 shrink-0">
+                        <UserIcon className="size-3" />
+                      </span>
+                      <span>Sin asignar</span>
                     </button>
                   </li>
                   {accountsList.map((accName) => (
@@ -552,8 +619,15 @@ const ProjectDetailPage = () => {
                           handleSaveProject({ assignedTo: accName });
                           document.activeElement?.blur();
                         }}
+                        className="flex items-center gap-2"
                       >
-                        {accName}
+                        <span
+                          className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shadow-sm shrink-0"
+                          style={{ backgroundColor: getUserColor(accName) }}
+                        >
+                          {getInitials(accName)}
+                        </span>
+                        <span className="truncate">{accName}</span>
                       </button>
                     </li>
                   ))}
@@ -998,78 +1072,6 @@ const ProjectDetailPage = () => {
               </div>
             </div>
 
-            <div className="bg-base-100 p-5 rounded-2xl border border-base-content/10 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-bold flex items-center gap-2 text-base-content/80">
-                  <CheckCircle2Icon className="size-4 text-primary" /> Tareas
-                  del Proyecto ({tasks.length})
-                </h3>
-                <Link
-                  to={`/create?projectId=${project._id}`}
-                  state={{ returnTo: `/projects/${project._id}` }}
-                  className="btn btn-xs btn-primary btn-outline gap-1"
-                >
-                  <PlusIcon className="size-3" />
-                  Nueva
-                </Link>
-              </div>
-
-              {tasks.length > 0 && (
-                <div className="mb-4">
-                  <div className="flex items-center justify-between text-xs font-semibold mb-1 text-base-content/60">
-                    <span>Progreso ({completedTasksCount}/{tasks.length})</span>
-                    <span>{tasksProgress}%</span>
-                  </div>
-                  <progress className="progress progress-primary w-full h-2" value={tasksProgress} max="100"></progress>
-                </div>
-              )}
-
-              {tasks.length === 0 ? (
-                <p className="text-sm text-base-content/50 italic py-4 text-center">
-                  No hay tareas vinculadas a este proyecto todavía.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {tasks.map((task) => {
-                    const isDone = isTaskCompleted(task.status, doneStatuses);
-                    return (
-                      <Link
-                        key={task._id}
-                        to={`/note/${task._id}`}
-                        className="flex items-center gap-3 p-3 rounded-xl border border-base-content/10 hover:border-primary/50 hover:bg-base-200/50 transition-colors group"
-                      >
-                        <div
-                          className={`w-2 h-2 rounded-full flex-shrink-0 ${isDone ? "bg-success" : "bg-primary"}`}
-                        />
-                        {(task.projectKeyId || task.keyId) && (
-                          <span className="badge badge-sm font-mono font-bold bg-primary/15 text-primary border border-primary/30 flex-shrink-0">
-                            {task.projectKeyId || task.keyId}
-                          </span>
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className={`text-sm font-semibold truncate ${isDone ? "line-through opacity-60" : ""}`}
-                          >
-                            {task.title}
-                          </p>
-                        </div>
-                        {task.user && task.user !== "Sin asignar" && (
-                          <div className="avatar placeholder">
-                            <div className="bg-neutral text-neutral-content rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold">
-                              <span>{getInitials(task.user)}</span>
-                            </div>
-                          </div>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* CENTER COLUMN: Sidebar (Config) */}
-          <div className="w-full lg:w-72 xl:w-80 flex-shrink-0 flex flex-col gap-6">
             {/* Contacto Card */}
             <div className="bg-base-100 rounded-2xl border border-base-content/10 shadow-sm overflow-hidden">
               <div className="p-4 border-b border-base-content/5 bg-base-200/30">
@@ -1256,127 +1258,476 @@ const ProjectDetailPage = () => {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Log de Actividad */}
-          <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 flex flex-col">
+          {/* COLUMN 2: Tareas del Proyecto */}
+          <div className="min-w-0 lg:col-span-3 flex flex-col">
+            <div className="bg-base-100 p-5 rounded-2xl border border-base-content/10 shadow-sm flex flex-col">
+              <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-bold flex items-center gap-2 text-base-content/80">
+                    <CheckCircle2Icon className="size-4 text-primary" /> Tareas
+                    del Proyecto ({tasks.length})
+                  </h3>
+                  <Link
+                    to={`/?projectId=${project._id}`}
+                    className="btn btn-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg px-2.5 font-medium gap-1"
+                    title="Ver tareas filtradas por este proyecto en el tablero"
+                  >
+                    <span>Ver en tablero</span>
+                    <ExternalLinkIcon className="size-3" />
+                  </Link>
+                </div>
+                <Link
+                  to={`/create?projectId=${project._id}`}
+                  state={{ returnTo: `/projects/${project._id}` }}
+                  className="btn btn-xs btn-primary btn-outline gap-1"
+                >
+                  <PlusIcon className="size-3" />
+                  Nueva
+                </Link>
+              </div>
+
+              {tasks.length > 0 && (
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-xs font-semibold mb-1 text-base-content/60">
+                    <span>Progreso ({completedTasksCount}/{tasks.length})</span>
+                    <span>{tasksProgress}%</span>
+                  </div>
+                  <progress className="progress progress-primary w-full h-2" value={tasksProgress} max="100"></progress>
+                </div>
+              )}
+
+              {tasks.length === 0 ? (
+                <p className="text-sm text-base-content/50 italic py-4 text-center">
+                  No hay tareas vinculadas a este proyecto todavía.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {tasks.map((task) => {
+                    const isDone = isTaskCompleted(task.status, doneStatuses);
+                    return (
+                      <Link
+                        key={task._id}
+                        to={`/note/${task._id}`}
+                        state={{ returnTo: `/projects/${project._id}` }}
+                        className="flex items-center gap-3 p-3 rounded-xl border border-base-content/10 hover:border-primary/50 hover:bg-base-200/50 transition-colors group"
+                      >
+                        <div
+                          className={`w-2 h-2 rounded-full flex-shrink-0 ${isDone ? "bg-success" : "bg-primary"}`}
+                        />
+                        {(task.projectKeyId || task.keyId) && (
+                          <span className="badge badge-sm font-mono font-bold bg-primary/15 text-primary border border-primary/30 flex-shrink-0">
+                            {task.projectKeyId || task.keyId}
+                          </span>
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-sm font-semibold truncate ${isDone ? "line-through opacity-60" : ""}`}
+                          >
+                            {task.title}
+                          </p>
+                        </div>
+                        {task.value && (
+                          <span
+                            className="badge badge-xs font-semibold px-2 py-1 shrink-0 bg-base-200 border border-base-content/10 text-base-content/70"
+                            title={`Valor: ${task.value}`}
+                          >
+                            {task.value}
+                          </span>
+                        )}
+                        {task.user && task.user !== "Sin asignar" && (
+                          <div
+                            className="rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold text-white shadow-sm shrink-0"
+                            style={{ backgroundColor: getUserColor(task.user) }}
+                            title={task.user}
+                          >
+                            <span>{getInitials(task.user)}</span>
+                          </div>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* COLUMN 3: Gráfica de Estados y Log de Actividad */}
+          <div className="min-w-0 lg:col-span-1 flex flex-col gap-6">
+            {/* Tasks by Status Chart Card */}
+            <div className="bg-base-100 rounded-2xl border border-base-content/10 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-base-content/5 bg-base-200/30 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold flex items-center gap-2 truncate">
+                  {chartType === "donut" ? (
+                    <PieChartIcon className="size-4 text-primary shrink-0" />
+                  ) : (
+                    <BarChart3Icon className="size-4 text-primary shrink-0" />
+                  )}
+                  <span className="truncate">Tareas por Estado</span>
+                </h3>
+                <div className="flex items-center bg-base-200 p-0.5 rounded-lg border border-base-content/10 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setChartType("donut")}
+                    className={`btn btn-xs border-none px-2 rounded-md ${
+                      chartType === "donut"
+                        ? "bg-primary text-primary-content hover:bg-primary shadow-sm"
+                        : "btn-ghost text-base-content/60 hover:text-base-content"
+                    }`}
+                    title="Gráfica de Dona"
+                  >
+                    <PieChartIcon className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartType("bar")}
+                    className={`btn btn-xs border-none px-2 rounded-md ${
+                      chartType === "bar"
+                        ? "bg-primary text-primary-content hover:bg-primary shadow-sm"
+                        : "btn-ghost text-base-content/60 hover:text-base-content"
+                    }`}
+                    title="Gráfica de Barras"
+                  >
+                    <BarChart3Icon className="size-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-4">
+                {tasks.length === 0 ? (
+                  <p className="text-center text-xs text-base-content/40 py-6 italic">
+                    Sin tareas para graficar.
+                  </p>
+                ) : chartType === "donut" ? (
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="relative size-32 flex items-center justify-center">
+                      <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.91549430918954"
+                          fill="transparent"
+                          stroke="currentColor"
+                          className="text-base-200"
+                          strokeWidth="4"
+                        />
+                        {(() => {
+                          let cumulativePercent = 0;
+                          return taskStatusStats
+                            .filter((s) => s.count > 0)
+                            .map((stat) => {
+                              const percent = (stat.count / tasks.length) * 100;
+                              const strokeDasharray = `${percent} ${100 - percent}`;
+                              const strokeDashoffset = -cumulativePercent;
+                              cumulativePercent += percent;
+                              return (
+                                <circle
+                                  key={stat.name}
+                                  cx="18"
+                                  cy="18"
+                                  r="15.91549430918954"
+                                  fill="transparent"
+                                  stroke={stat.color}
+                                  strokeWidth="4"
+                                  strokeDasharray={strokeDasharray}
+                                  strokeDashoffset={strokeDashoffset}
+                                  className="transition-all duration-500"
+                                >
+                                  <title>{`${stat.name}: ${stat.count} (${stat.percentage}%)`}</title>
+                                </circle>
+                              );
+                            });
+                        })()}
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                        <span className="text-xl font-black text-base-content leading-none">
+                          {tasks.length}
+                        </span>
+                        <span className="text-[10px] font-semibold text-base-content/50 uppercase mt-0.5">
+                          {tasks.length === 1 ? "Tarea" : "Tareas"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="w-full space-y-1.5">
+                      {taskStatusStats.map((stat) => (
+                        <div
+                          key={stat.name}
+                          className="flex items-center justify-between text-xs gap-2"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: stat.color }}
+                            />
+                            <span className="truncate text-base-content/80 font-medium">
+                              {stat.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0 font-mono">
+                            <span className="font-bold text-base-content">
+                              {stat.count}
+                            </span>
+                            <span className="text-[10px] text-base-content/40 w-8 text-right">
+                              ({stat.percentage}%)
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {taskStatusStats.map((stat) => (
+                      <div key={stat.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs gap-2">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: stat.color }}
+                            />
+                            <span className="truncate font-medium text-base-content/80">
+                              {stat.name}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[11px] font-bold text-base-content shrink-0">
+                            {stat.count}{" "}
+                            <span className="text-base-content/40 font-normal">
+                              ({stat.percentage}%)
+                            </span>
+                          </span>
+                        </div>
+                        <div className="w-full bg-base-200 rounded-full h-2 overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${stat.percentage}%`,
+                              backgroundColor: stat.color,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div
               className="bg-base-100 rounded-2xl border border-base-content/10 shadow-sm flex flex-col sticky top-[80px]"
               style={{ height: "calc(100vh - 120px)" }}
             >
-              <div className="p-4 border-b border-base-content/5 bg-base-200/30 flex items-center justify-between">
-                <h3 className="text-sm font-bold flex items-center gap-2">
-                  <MessageSquareIcon className="size-4" /> Log de Actividad
-                </h3>
+              <div className="p-3.5 border-b border-base-content/5 bg-base-200/30 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold flex items-center gap-2 truncate">
+                    <ActivityIcon className="size-4 text-primary shrink-0" />
+                    <span className="truncate">Log de Actividad</span>
+                  </h3>
+                  <span className="badge badge-xs font-semibold bg-primary/10 text-primary border-primary/20">
+                    {filteredActivities.length}
+                  </span>
+                </div>
+
+                {/* Activity Type Filter Tabs */}
+                <div className="grid grid-cols-3 gap-1 bg-base-200/80 p-0.5 rounded-lg border border-base-content/10">
+                  {[
+                    { key: "all", label: "Todo" },
+                    { key: "actions", label: "Acciones" },
+                    { key: "comments", label: "Notas" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActivityFilter(tab.key)}
+                      className={`btn btn-xs h-6 min-h-0 border-none px-1.5 rounded-md text-[11px] font-medium ${
+                        activityFilter === tab.key
+                          ? "bg-primary text-primary-content hover:bg-primary shadow-sm"
+                          : "btn-ghost text-base-content/60 hover:text-base-content"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {!project.activities || project.activities.length === 0 ? (
-                  <p className="text-center text-sm text-base-content/40 py-10">
-                    No hay actividad registrada.
+              <div
+                ref={activityFeedRef}
+                className="flex-1 overflow-y-auto p-3 space-y-2.5"
+              >
+                {filteredActivities.length === 0 ? (
+                  <p className="text-center text-xs text-base-content/40 py-10 italic">
+                    No hay actividad registrada en esta vista.
                   </p>
                 ) : (
-                  project.activities.map((act) => {
+                  filteredActivities.map((act) => {
                     const actId = act.id || act._id;
                     const isEditing = editingCommentId === actId;
+                    const isComment =
+                      act.type === "comment" || act.type === "task_comment";
+                    const isDirectProjectComment =
+                      act.type === "comment" && !act.taskId;
+                    const userColor = getUserColor(
+                      act.user,
+                      isComment ? "#3B82F6" : "#6B7280"
+                    );
 
                     return (
-                      <div key={actId} className="flex gap-3 group/comment">
-                        <div className="avatar placeholder self-start">
-                          <div className="bg-primary/10 text-primary rounded-full w-8 h-8 flex items-center justify-center text-xs font-bold border border-primary/20">
-                            <span>{getInitials(act.user)}</span>
-                          </div>
-                        </div>
-                        <div className="flex-1 bg-base-200/50 rounded-2xl rounded-tl-sm p-3 border border-base-content/5 relative">
-                          <div className="flex items-baseline justify-between gap-2 mb-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-xs">
-                                {act.user}
+                      <div
+                        key={actId}
+                        className={`rounded-xl p-2.5 border relative group/comment transition-colors ${
+                          isComment
+                            ? "bg-base-200/60 border-primary/15"
+                            : "bg-base-100 border-base-content/10 hover:bg-base-200/30"
+                        }`}
+                      >
+                        {/* Top User & Date Row */}
+                        <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white shrink-0 shadow-sm"
+                              style={{ backgroundColor: userColor }}
+                            >
+                              {getInitials(act.user)}
+                            </span>
+                            <span className="font-semibold text-xs text-base-content truncate">
+                              {act.user || "Sistema"}
+                            </span>
+                            {act.editedAt && (
+                              <span className="text-[9px] text-base-content/40 italic shrink-0">
+                                (editado)
                               </span>
-                              {act.editedAt && (
-                                <span className="text-[9px] font-medium text-base-content/40 italic">
-                                  (editado)
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[10px] text-base-content/50">
-                              {formatDateActivity(act.createdAt)}
+                            )}
+                          </div>
+                          <span className="text-[9px] text-base-content/45 shrink-0">
+                            {formatDateActivity(act.createdAt)}
+                          </span>
+                        </div>
+
+                        {/* Task or Project Reference Badge */}
+                        {(act.taskKeyId || act.taskTitle) && (
+                          <div className="mb-1.5">
+                            {act.taskId ? (
+                              <Link
+                                to={`/note/${act.taskId}`}
+                                state={{ returnTo: `/projects/${project._id}` }}
+                                className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded-md bg-primary/10 hover:bg-primary/20 border border-primary/20 text-[10px] transition-colors"
+                                title={act.taskTitle || "Abrir tarea"}
+                              >
+                                {act.taskKeyId && (
+                                  <span className="font-mono font-bold text-primary shrink-0">
+                                    {act.taskKeyId}
+                                  </span>
+                                )}
+                                {act.taskTitle && (
+                                  <span className="text-base-content/80 font-medium truncate">
+                                    {act.taskTitle}
+                                  </span>
+                                )}
+                              </Link>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded-md bg-base-200 border border-base-content/10 text-[10px]">
+                                {act.taskKeyId && (
+                                  <span className="font-mono font-bold text-base-content/70 shrink-0">
+                                    {act.taskKeyId}
+                                  </span>
+                                )}
+                                {act.taskTitle && (
+                                  <span className="text-base-content/60 truncate">
+                                    {act.taskTitle}
+                                  </span>
+                                )}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {act.type === "project_action" && (
+                          <div className="mb-1">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 text-[9px] font-semibold uppercase tracking-wide">
+                              Proyecto
                             </span>
                           </div>
+                        )}
 
-                          {isEditing ? (
-                            <div className="mt-2">
-                              <MarkdownEditor
-                                value={editingCommentText}
-                                onChange={setEditingCommentText}
-                                placeholder="Edita tu comentario..."
-                                minHeight="min-h-[60px]"
-                                hideFooter
-                                compactToolbar
-                                users={accountsList}
-                              />
-                              <div className="flex justify-end gap-2 mt-2">
-                                <button
-                                  className="btn btn-xs btn-ghost"
-                                  onClick={() => setEditingCommentId(null)}
-                                >
-                                  Cancelar
-                                </button>
-                                <button
-                                  className="btn btn-xs btn-primary"
-                                  onClick={() => handleEditComment(actId)}
-                                  disabled={!editingCommentText.trim()}
-                                >
-                                  Guardar
-                                </button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="text-sm prose prose-sm max-w-none prose-p:my-1 prose-a:text-primary relative">
-                              <MarkdownRenderer content={act.text} />
-                            </div>
-                          )}
-
-                          {act.type === "comment" &&
-                            act.user === currentUser?.name &&
-                            !isEditing && (
+                        {/* Content Body */}
+                        {isEditing ? (
+                          <div className="mt-1.5">
+                            <MarkdownEditor
+                              value={editingCommentText}
+                              onChange={setEditingCommentText}
+                              placeholder="Edita tu comentario..."
+                              minHeight="min-h-[60px]"
+                              hideFooter
+                              compactToolbar
+                              users={accountsList}
+                            />
+                            <div className="flex justify-end gap-1.5 mt-2">
                               <button
-                                className="absolute top-2 right-2 btn btn-xs btn-ghost btn-square opacity-0 group-hover/comment:opacity-100 transition-opacity bg-base-100/50 hover:bg-base-200"
-                                onClick={() => {
-                                  setEditingCommentId(actId);
-                                  setEditingCommentText(act.text);
-                                }}
-                                title="Editar comentario"
+                                className="btn btn-xs btn-ghost"
+                                onClick={() => setEditingCommentId(null)}
                               >
-                                <PencilIcon className="size-3 text-base-content/60 hover:text-primary" />
+                                Cancelar
                               </button>
-                            )}
-                        </div>
+                              <button
+                                className="btn btn-xs btn-primary"
+                                onClick={() => handleEditComment(actId)}
+                                disabled={!editingCommentText.trim()}
+                              >
+                                Guardar
+                              </button>
+                            </div>
+                          </div>
+                        ) : isComment ? (
+                          <div className="text-xs prose prose-sm max-w-none break-words prose-p:my-0.5 prose-a:text-primary">
+                            <MarkdownRenderer content={act.text} />
+                          </div>
+                        ) : (
+                          <p className="text-xs text-base-content/75 leading-snug break-words">
+                            {act.text}
+                          </p>
+                        )}
+
+                        {isDirectProjectComment &&
+                          act.user === currentUser?.name &&
+                          !isEditing && (
+                            <button
+                              className="absolute top-2 right-2 btn btn-xs btn-ghost btn-square opacity-0 group-hover/comment:opacity-100 transition-opacity bg-base-100/80 hover:bg-base-200 h-6 w-6 min-h-0"
+                              onClick={() => {
+                                setEditingCommentId(actId);
+                                setEditingCommentText(act.text);
+                              }}
+                              title="Editar comentario"
+                            >
+                              <PencilIcon className="size-3 text-base-content/60 hover:text-primary" />
+                            </button>
+                          )}
                       </div>
                     );
                   })
                 )}
               </div>
 
-              <div className="p-4 border-t border-base-content/10 bg-base-200/20">
+              <div className="p-3 border-t border-base-content/10 bg-base-200/20">
                 <div className="flex flex-col gap-2">
                   <MarkdownEditor
                     value={commentText}
                     onChange={setCommentText}
-                    placeholder="Escribe un comentario o nota..."
-                    minHeight="min-h-[80px]"
+                    placeholder="Escribe un comentario del proyecto..."
+                    minHeight="min-h-[70px]"
                     hideFooter
                     compactToolbar
                     users={accountsList}
                   />
                   <div className="flex justify-end">
                     <button
-                      className="btn btn-primary btn-sm gap-2"
+                      className="btn btn-primary btn-xs sm:btn-sm gap-1.5"
                       onClick={handlePostComment}
                       disabled={postingComment || !commentText.trim()}
                     >
                       {postingComment ? (
-                        <LoaderIcon className="size-4 animate-spin" />
+                        <LoaderIcon className="size-3.5 animate-spin" />
                       ) : (
-                        <SendIcon className="size-4" />
+                        <SendIcon className="size-3.5" />
                       )}
                       <span>Comentar</span>
                     </button>

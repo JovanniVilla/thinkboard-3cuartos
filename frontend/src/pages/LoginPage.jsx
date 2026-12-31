@@ -45,10 +45,10 @@ const LoginPage = () => {
     <div className="relative min-h-screen flex items-center justify-center p-4">
       {/* Background */}
       <div
-        className={`absolute inset-0 -z-10 transition-all duration-500 ${
+        className={`absolute inset-0 -z-10 transition-colors duration-200 ${
           theme === "light"
-            ? "[background:radial-gradient(125%_125%_at_50%_10%,#ffffff_60%,#00FF9D15_100%)]"
-            : "[background:radial-gradient(125%_125%_at_50%_10%,#000000_60%,#00FF9D40_100%)]"
+            ? "[background:radial-gradient(125%_125%_at_50%_0%,#FAF8FF_55%,#DCE1FF_100%)]"
+            : "[background:radial-gradient(125%_125%_at_50%_0%,#11131B_55%,#2E1065_100%)]"
         }`}
       />
 
@@ -56,10 +56,10 @@ const LoginPage = () => {
         {/* Logo & Title */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-3 mb-4">
-            <img src="/logo.png" alt="ThinkBoard" className="w-12 h-12 object-contain" />
-            <h1 className="text-4xl font-bold text-primary font-mono tracking-tight">ThinkBoard</h1>
+            <img src="/logo.png" alt="ThinkBoard" className="w-12 h-12 object-contain rounded-lg" />
+            <h1 className="text-4xl font-display font-bold text-primary tracking-[-0.02em]">ThinkBoard</h1>
           </Link>
-          <p className="text-base-content/60 text-sm">Inicia sesión para acceder a tu tablero</p>
+          <p className="text-on-surface-variant text-sm">Inicia sesión para acceder a tu tablero</p>
         </div>
 
         {/* Pending Approval Banner */}
@@ -77,14 +77,14 @@ const LoginPage = () => {
         )}
 
         {/* Card */}
-        <div className="bg-base-100/80 backdrop-blur-xl border border-base-content/10 rounded-2xl shadow-2xl p-8">
+        <div className="bg-base-100 border border-outline-subtle rounded-xl shadow-lg p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <LogInIcon className="size-5 text-primary" />
+            <div className="w-10 h-10 rounded-lg bg-primary-tint flex items-center justify-center">
+              <LogInIcon className="size-5 text-on-primary-tint" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-base-content">Iniciar Sesión</h2>
-              <p className="text-xs text-base-content/50">Accede con tu cuenta</p>
+              <h2 className="text-xl font-display font-bold text-base-content">Iniciar Sesión</h2>
+              <p className="text-xs text-on-surface-variant">Accede con tu cuenta</p>
             </div>
           </div>
 

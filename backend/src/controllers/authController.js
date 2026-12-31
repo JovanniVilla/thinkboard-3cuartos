@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import Note from "../models/Note.js";
+import Project from "../models/Project.js";
 
 /**
  * Generates a JWT and sets it as an httpOnly cookie on the response.
@@ -70,6 +71,7 @@ export async function register(req, res) {
       email: user.email,
       role: user.role,
       isApproved: user.isApproved,
+      preferences: user.preferences || {},
     });
   } catch (error) {
     console.error("Error in register controller", error);
@@ -116,6 +118,7 @@ export async function login(req, res) {
       email: user.email,
       role: user.role,
       isApproved: user.isApproved,
+      preferences: user.preferences || {},
     });
   } catch (error) {
     console.error("Error in login controller", error);
@@ -193,6 +196,21 @@ export async function updateProfile(req, res) {
         { arrayFilters: [{ "elem.user": oldName }] }
       );
 
+      // Update project assignees and project.activities.user
+      await Project.updateMany(
+        { assignedTo: oldName },
+        { $set: { assignedTo: newName } }
+      );
+      await Project.updateMany(
+        { defaultAssignee: oldName },
+        { $set: { defaultAssignee: newName } }
+      );
+      await Project.updateMany(
+        { "activities.user": oldName },
+        { $set: { "activities.$[elem].user": newName } },
+        { arrayFilters: [{ "elem.user": oldName }] }
+      );
+
       // Update mentions in activities (if they mention the old name)
       // This is a bit complex as mentions is an array of strings, we'd need to use $set with $ map or positional array updates. 
       // It's acceptable to just leave old mentions as they are text in comments usually, but let's do a simple pull/push if needed, 
@@ -233,5 +251,32 @@ export async function changePassword(req, res) {
     res.status(500).json({ message: "Internal server error" });
   }
 }
+
+/**
+ * PUT /api/auth/preferences
+ * Update user preferences (e.g. column order, column widths for task list view).
+ */
+export async function updatePreferences(req, res) {
+  try {
+    const { preferences } = req.body;
+    if (!preferences || typeof preferences !== "object") {
+      return res.status(400).json({ message: "Preferencias inválidas" });
+    }
+
+    const user = req.user;
+    user.preferences = {
+      ...(user.preferences || {}),
+      ...preferences,
+    };
+    user.markModified("preferences");
+    await user.save();
+
+    res.status(200).json(user);
+  } catch (error) {
+    console.error("Error in updatePreferences controller", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
 
 

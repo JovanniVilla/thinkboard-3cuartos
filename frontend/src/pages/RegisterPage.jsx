@@ -61,14 +61,14 @@ const RegisterPage = () => {
     return (
       <div className="relative min-h-screen flex items-center justify-center p-4">
         <div
-          className={`absolute inset-0 -z-10 transition-all duration-500 ${
+          className={`absolute inset-0 -z-10 transition-colors duration-200 ${
             theme === "light"
-              ? "[background:radial-gradient(125%_125%_at_50%_10%,#ffffff_60%,#00FF9D15_100%)]"
-              : "[background:radial-gradient(125%_125%_at_50%_10%,#000000_60%,#00FF9D40_100%)]"
+              ? "[background:radial-gradient(125%_125%_at_50%_0%,#FAF8FF_55%,#DCE1FF_100%)]"
+              : "[background:radial-gradient(125%_125%_at_50%_0%,#11131B_55%,#2E1065_100%)]"
           }`}
         />
         <div className="w-full max-w-md">
-          <div className="bg-base-100/80 backdrop-blur-xl border border-base-content/10 rounded-2xl shadow-2xl p-8 text-center">
+          <div className="bg-base-100 border border-outline-subtle rounded-xl shadow-lg p-8 text-center">
             <div className="w-16 h-16 rounded-full bg-success/15 flex items-center justify-center mx-auto mb-4">
               <CheckCircleIcon className="size-8 text-success" />
             </div>
@@ -94,10 +94,10 @@ const RegisterPage = () => {
     <div className="relative min-h-screen flex items-center justify-center p-4">
       {/* Background */}
       <div
-        className={`absolute inset-0 -z-10 transition-all duration-500 ${
+        className={`absolute inset-0 -z-10 transition-colors duration-200 ${
           theme === "light"
-            ? "[background:radial-gradient(125%_125%_at_50%_10%,#ffffff_60%,#00FF9D15_100%)]"
-            : "[background:radial-gradient(125%_125%_at_50%_10%,#000000_60%,#00FF9D40_100%)]"
+            ? "[background:radial-gradient(125%_125%_at_50%_0%,#FAF8FF_55%,#DCE1FF_100%)]"
+            : "[background:radial-gradient(125%_125%_at_50%_0%,#11131B_55%,#2E1065_100%)]"
         }`}
       />
 
@@ -105,21 +105,21 @@ const RegisterPage = () => {
         {/* Logo & Title */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-3 mb-4">
-            <img src="/logo.png" alt="ThinkBoard" className="w-12 h-12 object-contain" />
-            <h1 className="text-4xl font-bold text-primary font-mono tracking-tight">ThinkBoard</h1>
+            <img src="/logo.png" alt="ThinkBoard" className="w-12 h-12 object-contain rounded-lg" />
+            <h1 className="text-4xl font-display font-bold text-primary tracking-[-0.02em]">ThinkBoard</h1>
           </Link>
-          <p className="text-base-content/60 text-sm">Crea una cuenta para empezar a organizar</p>
+          <p className="text-on-surface-variant text-sm">Crea una cuenta para empezar a organizar</p>
         </div>
 
         {/* Card */}
-        <div className="bg-base-100/80 backdrop-blur-xl border border-base-content/10 rounded-2xl shadow-2xl p-8">
+        <div className="bg-base-100 border border-outline-subtle rounded-xl shadow-lg p-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <UserPlusIcon className="size-5 text-primary" />
+            <div className="w-10 h-10 rounded-lg bg-secondary-tint flex items-center justify-center">
+              <UserPlusIcon className="size-5 text-on-secondary-tint" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-base-content">Crear Cuenta</h2>
-              <p className="text-xs text-base-content/50">Regístrate para empezar</p>
+              <h2 className="text-xl font-display font-bold text-base-content">Crear Cuenta</h2>
+              <p className="text-xs text-on-surface-variant">Regístrate para empezar</p>
             </div>
           </div>
 

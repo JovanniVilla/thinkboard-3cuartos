@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import Navbar from "../components/Navbar";
 import RateLimitedUI from "../components/RateLimitedUI";
 import api from "../lib/axios";
@@ -13,6 +13,7 @@ import NoteListView from "../components/NoteListView";
 import NoteKanbanView from "../components/NoteKanbanView";
 import NoteFilters from "../components/NoteFilters";
 import { useTaskSizes } from "../lib/useTaskSizes";
+import { useValues } from "../lib/useValues";
 import { ListIcon, Columns3Icon } from "lucide-react";
 import { useAuth } from "../lib/AuthContext";
 
@@ -27,23 +28,150 @@ const HomePage = () => {
   const { accounts } = useAccounts();
   const { projects } = useProjects();
   const { taskSizes } = useTaskSizes();
+  const { values } = useValues();
   const { user: currentUser } = useAuth();
   const location = useLocation();
   const prevPathRef = useRef(location.pathname);
 
+  const navigate = useNavigate();
+
   // View Mode: "list" | "board"
-  const [viewMode, setViewMode] = useState("list");
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_view_mode") || "list";
+    } catch {
+      return "list";
+    }
+  });
 
   // Filtering and Sorting state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState("");
-  const [selectedPriority, setSelectedPriority] = useState("");
-  const [selectedUser, setSelectedUser] = useState("");
-  const [selectedProject, setSelectedProject] = useState("");
-  const [showCompleted, setShowCompleted] = useState(false);
-  const [showMyTasks, setShowMyTasks] = useState(false);
-  const [sortBy, setSortBy] = useState("createdAt");
-  const [sortOrder, setSortOrder] = useState("desc");
+  const [searchQuery, setSearchQuery] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_search") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedStatus, setSelectedStatus] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_status") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedPriority, setSelectedPriority] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_priority") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedValue, setSelectedValue] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_value") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedUser, setSelectedUser] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_user") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [selectedProject, setSelectedProject] = useState(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const fromUrl = searchParams.get("projectId");
+    if (fromUrl) return fromUrl;
+    try {
+      return sessionStorage.getItem("tb_filter_project") || "";
+    } catch {
+      return "";
+    }
+  });
+  const [showCompleted, setShowCompleted] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_filter_showCompleted") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [showMyTasks, setShowMyTasks] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem("tb_filter_showMyTasks");
+      return stored !== null ? stored === "true" : true;
+    } catch {
+      return true;
+    }
+  });
+  const [sortBy, setSortBy] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_sort_by") || "createdAt";
+    } catch {
+      return "createdAt";
+    }
+  });
+  const [sortOrder, setSortOrder] = useState(() => {
+    try {
+      return sessionStorage.getItem("tb_sort_order") || "desc";
+    } catch {
+      return "desc";
+    }
+  });
+
+  // Persist filters across modal navigation and page reloads
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("tb_filter_project", selectedProject || "");
+      sessionStorage.setItem("tb_filter_status", selectedStatus || "");
+      sessionStorage.setItem("tb_filter_priority", selectedPriority || "");
+      sessionStorage.setItem("tb_filter_value", selectedValue || "");
+      sessionStorage.setItem("tb_filter_user", selectedUser || "");
+      sessionStorage.setItem("tb_filter_showCompleted", String(showCompleted));
+      sessionStorage.setItem("tb_filter_showMyTasks", String(showMyTasks));
+      sessionStorage.setItem("tb_filter_search", searchQuery || "");
+      sessionStorage.setItem("tb_view_mode", viewMode);
+      sessionStorage.setItem("tb_sort_by", sortBy);
+      sessionStorage.setItem("tb_sort_order", sortOrder);
+    } catch (e) {
+      console.error("Failed to save filters to sessionStorage", e);
+    }
+  }, [
+    selectedProject,
+    selectedStatus,
+    selectedPriority,
+    selectedValue,
+    selectedUser,
+    showCompleted,
+    showMyTasks,
+    searchQuery,
+    viewMode,
+    sortBy,
+    sortOrder,
+  ]);
+
+  // Sync project filter from URL search params if present
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    const projectId = searchParams.get("projectId");
+    if (projectId) {
+      setSelectedProject(projectId);
+    }
+  }, [location.search]);
+
+  const handleSetSelectedProject = useCallback(
+    (newProjectId) => {
+      setSelectedProject(newProjectId);
+      const searchParams = new URLSearchParams(location.search);
+      if (searchParams.has("projectId")) {
+        searchParams.delete("projectId");
+        const newSearch = searchParams.toString();
+        navigate(newSearch ? `${location.pathname}?${newSearch}` : location.pathname, { replace: true });
+      }
+    },
+    [location.pathname, location.search, navigate]
+  );
 
   const fetchNotes = useCallback(async () => {
     try {
@@ -70,11 +198,12 @@ const HomePage = () => {
     setSearchQuery("");
     setSelectedStatus("");
     setSelectedPriority("");
+    setSelectedValue("");
     setSelectedUser("");
-    setSelectedProject("");
+    handleSetSelectedProject("");
     setShowCompleted(false);
-    setShowMyTasks(false);
-  }, []);
+    setShowMyTasks(true);
+  }, [handleSetSelectedProject]);
 
   const handleNoteCreated = useCallback((newNote) => {
     if (!newNote) return;
@@ -87,14 +216,35 @@ const HomePage = () => {
     if (selectedPriority && selectedPriority !== newNote.priority) {
       setSelectedPriority("");
     }
-    if (selectedUser && selectedUser !== newNote.user) {
-      setSelectedUser("");
+    if (selectedValue && selectedValue !== newNote.value) {
+      setSelectedValue("");
+    }
+    if (selectedUser) {
+      const matchesNoteOwner = newNote.user === selectedUser;
+      const matchesChecklist =
+        selectedUser !== "Sin asignar" &&
+        (newNote.checklist || []).some(
+          (item) =>
+            (item.assignee || "").trim().toLowerCase() ===
+            selectedUser.trim().toLowerCase()
+        );
+      if (!matchesNoteOwner && !matchesChecklist) {
+        setSelectedUser("");
+      }
     }
     if (selectedProject && selectedProject !== newNote.project) {
       setSelectedProject("");
     }
-    if (showMyTasks && currentUser?.name && newNote.user !== currentUser.name) {
-      setShowMyTasks(false);
+    if (showMyTasks && currentUser?.name) {
+      const currentName = currentUser.name.trim().toLowerCase();
+      const isNoteOwner =
+        (newNote.user || "").trim().toLowerCase() === currentName;
+      const hasMyChecklist = (newNote.checklist || []).some(
+        (item) => (item.assignee || "").trim().toLowerCase() === currentName
+      );
+      if (!isNoteOwner && !hasMyChecklist) {
+        setShowMyTasks(false);
+      }
     }
     if (newNote.status?.toLowerCase() === "completado") {
       setShowCompleted(true);
@@ -117,7 +267,7 @@ const HomePage = () => {
 
     // Fetch full dataset from backend in background to ensure all relations are synced
     fetchNotes();
-  }, [selectedStatus, selectedPriority, selectedUser, selectedProject, showMyTasks, currentUser?.name, fetchNotes]);
+  }, [selectedStatus, selectedPriority, selectedValue, selectedUser, selectedProject, showMyTasks, currentUser?.name, fetchNotes]);
 
   const handleNoteUpdated = useCallback((updatedNote) => {
     if (!updatedNote) return;
@@ -183,18 +333,39 @@ const HomePage = () => {
       if (selectedPriority && note.priority !== selectedPriority) {
         return false;
       }
-      if (selectedUser && note.user !== selectedUser) {
+      if (selectedValue && (note.value || "Medio") !== selectedValue) {
         return false;
+      }
+      if (selectedUser) {
+        if (selectedUser === "Sin asignar") {
+          if (note.user && note.user !== "Sin asignar") return false;
+        } else {
+          const targetUser = selectedUser.trim().toLowerCase();
+          const isOwner = (note.user || "").trim().toLowerCase() === targetUser;
+          const isChecklistResponsible = (note.checklist || []).some(
+            (item) => (item.assignee || "").trim().toLowerCase() === targetUser
+          );
+          if (!isOwner && !isChecklistResponsible) {
+            return false;
+          }
+        }
       }
       if (!showCompleted && selectedStatus !== "Completado" && note.status?.toLowerCase() === "completado") {
         return false;
       }
       if (showMyTasks && currentUser?.name) {
-        const isAssigned = note.user === currentUser.name;
-        const isMentioned = (note.activities || []).some(
-          (act) => act.mentions && act.mentions.includes(currentUser.name)
+        const currentName = currentUser.name.trim().toLowerCase();
+        const isAssigned = (note.user || "").trim().toLowerCase() === currentName;
+        const isChecklistAssigned = (note.checklist || []).some(
+          (item) => (item.assignee || "").trim().toLowerCase() === currentName
         );
-        if (!isAssigned && !isMentioned) {
+        const isMentioned = (note.activities || []).some(
+          (act) => (act.mentions || []).some((m) => (m || "").trim().toLowerCase() === currentName)
+        );
+        const hasCommented = (note.activities || []).some(
+          (act) => act.type === "comment" && (act.user || "").trim().toLowerCase() === currentName
+        );
+        if (!isAssigned && !isChecklistAssigned && !isMentioned && !hasCommented) {
           return false;
         }
       }
@@ -230,6 +401,14 @@ const HomePage = () => {
         } else {
           comparison = (a.priority || "").localeCompare(b.priority || "");
         }
+      } else if (sortBy === "value") {
+        const orderA = values.find((v) => v.name === (a.value || "Medio"))?.order ?? 999;
+        const orderB = values.find((v) => v.name === (b.value || "Medio"))?.order ?? 999;
+        if (orderA !== orderB) {
+          comparison = orderA - orderB;
+        } else {
+          comparison = (a.value || "Medio").localeCompare(b.value || "Medio");
+        }
       } else if (sortBy === "user") {
         comparison = (a.user || "").localeCompare(b.user || "");
       } else if (sortBy === "project") {
@@ -249,13 +428,13 @@ const HomePage = () => {
     });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden pb-4">
+    <div className="h-screen flex flex-col overflow-hidden pb-4 bg-canvas">
       <Navbar />
 
       {isRateLimited && <RateLimitedUI />}
 
-      <div className="flex-1 flex flex-col min-h-0 w-full px-2 sm:px-4 mt-2">
-        {loading && <div className="text-center text-primary py-10">Cargando tareas...</div>}
+      <div className="flex-1 flex flex-col min-h-0 w-full px-3 sm:px-6 mt-3">
+        {loading && <div className="text-center text-primary font-medium py-10">Cargando tareas...</div>}
 
         {notes.length === 0 && !isRateLimited && !loading && <NotesNotFound />}
 
@@ -272,10 +451,12 @@ const HomePage = () => {
               setSelectedStatus={setSelectedStatus}
               selectedPriority={selectedPriority}
               setSelectedPriority={setSelectedPriority}
+              selectedValue={selectedValue}
+              setSelectedValue={setSelectedValue}
               selectedUser={selectedUser}
               setSelectedUser={setSelectedUser}
               selectedProject={selectedProject}
-              setSelectedProject={setSelectedProject}
+              setSelectedProject={handleSetSelectedProject}
               showCompleted={showCompleted}
               setShowCompleted={setShowCompleted}
               showMyTasks={showMyTasks}
@@ -286,6 +467,7 @@ const HomePage = () => {
               setSortOrder={setSortOrder}
               statuses={statuses}
               priorities={priorities}
+              values={values}
               users={accounts}
               projects={projects}
               totalNotes={notes.length}
@@ -300,6 +482,7 @@ const HomePage = () => {
                   setNotes={setNotes}
                   statuses={statuses}
                   priorities={priorities}
+                  values={values}
                   users={accounts}
                   projects={projects}
                   sortBy={sortBy}
@@ -316,7 +499,11 @@ const HomePage = () => {
                   setNotes={setNotes}
                   statuses={statuses}
                   priorities={priorities}
+                  values={values}
                   users={accounts}
+                  projects={projects}
+                  selectedProject={selectedProject}
+                  onSelectProject={handleSetSelectedProject}
                   highlightedNoteId={highlightedNoteId}
                 />
               )}

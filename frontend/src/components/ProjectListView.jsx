@@ -1,15 +1,30 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router";
-import { PenIcon, Trash2Icon, LinkIcon, FolderIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon } from "lucide-react";
+import { PenIcon, Trash2Icon, LinkIcon, FolderIcon, ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon, UserIcon } from "lucide-react";
 import { isTaskCompleted } from "../lib/utils";
+import { useAuth } from "../lib/AuthContext";
+import { useTheme } from "../lib/ThemeContext";
+import { getStatusPill } from "../lib/colorUtils";
 
 const getInitials = (name = "") => {
   if (!name || name === "Sin asignar") return "?";
   return name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 };
 
-const ProjectListView = ({ projects, projectStatuses, doneStatuses, canManageProjects, openEditModal, handleDelete }) => {
+const ProjectListView = ({ projects, projectStatuses, doneStatuses, accounts = [], canManageProjects, openEditModal, handleDelete, onFilterByType }) => {
   const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
+  const { isDark } = useTheme();
+
+  const getUserColor = (userName) => {
+    if (!userName || userName === "Sin asignar") return null;
+    const normalized = userName.trim().toLowerCase();
+    if (currentUser?.name?.trim().toLowerCase() === normalized && currentUser?.color) {
+      return currentUser.color;
+    }
+    const found = accounts.find((a) => a.name?.trim().toLowerCase() === normalized);
+    return found?.color || "#3B82F6";
+  };
 
   const getStatusColor = (statusName) => {
     const s = projectStatuses.find(p => p.name === statusName);
@@ -72,34 +87,35 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, canManagePro
   };
 
   return (
-    <div className="bg-base-100 rounded-2xl border border-base-content/10 shadow-sm overflow-hidden">
+    <div className="bg-base-100 rounded-lg border border-outline-subtle overflow-hidden">
       <div className="overflow-x-auto">
         <table className="table w-full">
           <thead>
-            <tr className="bg-base-200/50 text-base-content/60 text-xs">
-              <th className="font-semibold py-4 w-4"></th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('name')}>
+            <tr className="bg-surface-low text-on-surface-variant text-[11px] uppercase tracking-[0.06em] border-b border-outline-subtle">
+              <th className="font-bold py-3 w-4"></th>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'name' ? 'text-primary' : ''}`} onClick={() => requestSort('name')}>
                 Proyecto {getSortIcon('name')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('status')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'status' ? 'text-primary' : ''}`} onClick={() => requestSort('status')}>
                 Estado {getSortIcon('status')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('assignedTo')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'assignedTo' ? 'text-primary' : ''}`} onClick={() => requestSort('assignedTo')}>
                 Responsable {getSortIcon('assignedTo')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('startDate')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'startDate' ? 'text-primary' : ''}`} onClick={() => requestSort('startDate')}>
                 Fechas {getSortIcon('startDate')}
               </th>
-              <th className="font-semibold py-4 cursor-pointer hover:bg-base-300/50 transition-colors select-none" onClick={() => requestSort('progress')}>
+              <th className={`font-bold py-3 cursor-pointer hover:bg-surface-mid transition-colors duration-120 select-none ${sortConfig.key === 'progress' ? 'text-primary' : ''}`} onClick={() => requestSort('progress')}>
                 Progreso {getSortIcon('progress')}
               </th>
-              <th className="font-semibold py-4">Enlaces</th>
-              {canManageProjects && <th className="font-semibold py-4 text-right">Acciones</th>}
+              <th className="font-bold py-3">Enlaces</th>
+              {canManageProjects && <th className="font-bold py-3 text-right">Acciones</th>}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-surface-high">
             {sortedProjects.map((project) => {
               const statusColor = getStatusColor(project.status);
+              const statusPill = getStatusPill(project.status || "En planeación", statusColor, isDark);
               const totalTasks = project.taskCount || 0;
               const completedTasks = project.noteStatuses ? project.noteStatuses.filter(s => isTaskCompleted(s, doneStatuses)).length : 0;
               const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
@@ -107,33 +123,57 @@ const ProjectListView = ({ projects, projectStatuses, doneStatuses, canManagePro
               return (
                 <tr 
                   key={project._id} 
-                  className="hover:bg-base-200/50 cursor-pointer transition-colors group"
+                  className="hover:bg-surface-low/70 cursor-pointer transition-colors duration-120 group"
                   onClick={() => navigate(`/projects/${project._id}`)}
                 >
                   <td className="p-0 pl-2">
-                    <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: project.color || "#3B82F6" }} />
+                    <div className="w-1.5 h-10 rounded-full" style={{ backgroundColor: project.color || "#0037B0" }} />
                   </td>
                   <td>
-                    <div className="font-bold text-sm text-base-content">{project.name}</div>
-                    <div className="text-xs text-base-content/50 truncate max-w-xs">{project.projectType || "General"}</div>
+                    <div className="font-semibold text-sm text-base-content">{project.name}</div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onFilterByType?.(project.projectType || "General");
+                      }}
+                      className="text-xs text-on-surface-variant hover:text-primary hover:underline truncate max-w-xs text-left block transition-colors duration-120"
+                      title={`Filtrar por tipo: ${project.projectType || "General"}`}
+                    >
+                      {project.projectType || "General"}
+                    </button>
                   </td>
                   <td>
                     <div 
-                      className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase inline-block whitespace-nowrap"
-                      style={{ backgroundColor: statusColor + '15', color: statusColor, border: `1px solid ${statusColor}30` }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap"
+                      style={statusPill.style}
                     >
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: statusPill.dotColor }} />
                       {project.status || "En planeación"}
                     </div>
                   </td>
                   <td>
-                    <div className="flex items-center gap-2">
-                      <div className="avatar placeholder">
-                        <div className="bg-neutral text-neutral-content rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold">
-                          <span>{getInitials(project.assignedTo)}</span>
+                    {(() => {
+                      const isAssigned = project.assignedTo && project.assignedTo !== "Sin asignar";
+                      const userColor = getUserColor(project.assignedTo);
+                      return (
+                        <div className="flex items-center gap-2">
+                          {isAssigned ? (
+                            <div
+                              className="rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold text-white shadow-sm shrink-0"
+                              style={{ backgroundColor: userColor }}
+                            >
+                              <span>{getInitials(project.assignedTo)}</span>
+                            </div>
+                          ) : (
+                            <div className="bg-base-300 text-base-content/50 rounded-full w-6 h-6 flex items-center justify-center text-[10px] font-bold shrink-0">
+                              <UserIcon className="size-3.5" />
+                            </div>
+                          )}
+                          <span className="text-xs font-semibold">{project.assignedTo || "Sin asignar"}</span>
                         </div>
-                      </div>
-                      <span className="text-xs font-semibold">{project.assignedTo || "Sin asignar"}</span>
-                    </div>
+                      );
+                    })()}
                   </td>
                   <td>
                     {(project.startDate || project.endDate) ? (

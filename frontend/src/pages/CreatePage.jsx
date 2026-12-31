@@ -16,25 +16,26 @@ import {
   Trash2Icon,
   PencilIcon,
   AlertTriangleIcon,
-  ArrowLeftIcon
+  ArrowLeftIcon,
+  TrendingUpIcon,
 } from "lucide-react";
 import { useStatuses } from "../lib/useStatuses";
 import { usePriorities } from "../lib/usePriorities";
 import { useAccounts } from "../lib/useAccounts";
 import { useProjects } from "../lib/useProjects";
+import { useValues } from "../lib/useValues";
+import { useAuth } from "../lib/AuthContext";
 import MarkdownEditor from "../components/MarkdownEditor";
-import MembersModal from "../components/MembersModal";
-
-const getInitials = (name = "") => {
-  if (!name || name === "Sin asignar") return "?";
-  return name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
-};
+import UserSelect from "../components/UserSelect";
+import ChecklistAssigneePicker from "../components/ChecklistAssigneePicker";
 
 const CreatePage = () => {
   const { statuses } = useStatuses();
   const { priorities } = usePriorities();
   const { accounts } = useAccounts();
   const { projects } = useProjects();
+  const { values } = useValues();
+  const { user: currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const outletContext = useOutletContext();
@@ -43,15 +44,16 @@ const CreatePage = () => {
   const [content, setContent] = useState("");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("Media");
+  const [value, setValue] = useState("Medio");
   const [user, setUser] = useState("Sin asignar");
   const [project, setProject] = useState("");
   const [loading, setLoading] = useState(false);
   const [checklist, setChecklist] = useState([]);
   const [newChecklistItem, setNewChecklistItem] = useState("");
+  const [newChecklistAssignee, setNewChecklistAssignee] = useState("");
   const [expandChecklist, setExpandChecklist] = useState(false);
   const [editingChecklistId, setEditingChecklistId] = useState(null);
   const [editingChecklistTitle, setEditingChecklistTitle] = useState("");
-  const [showMembersModal, setShowMembersModal] = useState(false);
   const [hasModifiedMetadata, setHasModifiedMetadata] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
@@ -91,12 +93,31 @@ const CreatePage = () => {
   const handleAddChecklistItem = (e) => {
     e.preventDefault();
     if (!newChecklistItem.trim()) return;
-    setChecklist([...checklist, {
-      id: Date.now().toString(),
-      title: newChecklistItem.trim(),
-      completed: false
-    }]);
+    const cleanAssignee =
+      newChecklistAssignee && newChecklistAssignee !== "Sin asignar"
+        ? newChecklistAssignee.trim()
+        : "";
+    setChecklist([
+      ...checklist,
+      {
+        id: Date.now().toString(),
+        title: newChecklistItem.trim(),
+        completed: false,
+        assignee: cleanAssignee,
+      },
+    ]);
     setNewChecklistItem("");
+    setNewChecklistAssignee("");
+  };
+
+  const handleAssignChecklistItem = (id, assigneeName) => {
+    const cleanAssignee =
+      assigneeName && assigneeName !== "Sin asignar" ? assigneeName.trim() : "";
+    setChecklist(
+      checklist.map((item) =>
+        item.id === id ? { ...item, assignee: cleanAssignee } : item
+      )
+    );
   };
 
   const handleToggleChecklistItem = (id) => {
@@ -163,12 +184,12 @@ const CreatePage = () => {
         setShowDiscardConfirm(false);
         return;
       }
-      if (showMembersModal || editingChecklistId) return;
+      if (editingChecklistId) return;
       handleRequestClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showDiscardConfirm, showMembersModal, editingChecklistId, handleRequestClose]);
+  }, [showDiscardConfirm, editingChecklistId, handleRequestClose]);
 
   // Warn before unloading browser tab if there are unsaved changes
   useEffect(() => {
@@ -196,6 +217,7 @@ const CreatePage = () => {
         content,
         status: status || statuses[0]?.name || "Pendiente",
         priority: priority || "Media",
+        value: value || "Medio",
         user: user || "Sin asignar",
         project: project || null,
         checklist,
@@ -234,6 +256,7 @@ const CreatePage = () => {
   const currentStatus = status || statuses[0]?.name || "Pendiente";
   const statusColor = statuses.find(s => s.name === currentStatus)?.color || "#6B7280";
   const priorityColor = priorities.find(p => p.name === priority)?.color || "#6B7280";
+  const valueColor = values.find(v => v.name === value)?.color || "#3B82F6";
   const currentProject = projects.find(p => p._id === project);
 
   return (
@@ -306,6 +329,34 @@ const CreatePage = () => {
               </ul>
             </div>
 
+            {/* Value Dropdown */}
+            <div className="dropdown">
+              <label tabIndex={0} className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap" title="Valor que agrega al proyecto">
+                <TrendingUpIcon className="size-4 flex-shrink-0" style={{ color: valueColor }} />
+                <span>{value}</span>
+                <ChevronDownIcon className="size-4 text-base-content/60 flex-shrink-0" />
+              </label>
+              <ul tabIndex={0} className="dropdown-content menu p-2 shadow-xl bg-base-100 rounded-xl w-48 max-h-64 overflow-y-auto flex-nowrap border border-base-content/10 z-50 mt-1">
+                {values.map((v) => (
+                  <li key={v._id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setValue(v.name);
+                        setHasModifiedMetadata(true);
+                      }}
+                      className={`text-sm py-2 rounded-lg font-medium flex items-center justify-between ${value === v.name ? "bg-primary/20 text-primary font-bold" : "text-base-content"}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <TrendingUpIcon className="size-4" style={{ color: v.color }} />
+                        {v.name}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {/* Project Dropdown */}
             <div className="dropdown">
               <label tabIndex={0} className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap">
@@ -347,25 +398,16 @@ const CreatePage = () => {
               </ul>
             </div>
 
-            {/* Member Assignee Pill Button (Opens Member Search Popup) */}
-            <button
-              type="button"
-              onClick={() => setShowMembersModal(true)}
-              className="btn btn-sm bg-base-200 hover:bg-base-300 border border-base-content/10 text-base-content font-medium gap-1.5 rounded-lg cursor-pointer px-2.5 flex-nowrap whitespace-nowrap"
-              title="Asignar miembro"
-            >
-              {user !== "Sin asignar" ? (
-                <div className="avatar placeholder flex-shrink-0">
-                  <div className="bg-primary text-primary-content rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-bold">
-                    <span>{getInitials(user)}</span>
-                  </div>
-                </div>
-              ) : (
-                <UserIcon className="size-4 flex-shrink-0 text-base-content/60" />
-              )}
-              <span className="truncate max-w-[130px]">{user === "Sin asignar" ? "Asignar" : user}</span>
-              <ChevronDownIcon className="size-3.5 text-base-content/60 flex-shrink-0" />
-            </button>
+            {/* Member Assignee Button */}
+            <UserSelect
+              variant="button"
+              users={accounts}
+              value={user}
+              onChange={(selected) => {
+                setUser(selected);
+                setHasModifiedMetadata(true);
+              }}
+            />
 
             <span className="badge bg-base-200 text-base-content/50 border border-base-content/10 font-mono font-bold text-xs px-2 py-1 whitespace-nowrap italic">
               Nueva Tarea
@@ -505,26 +547,36 @@ const CreatePage = () => {
                                   {item.title}
                                 </span>
                               </label>
-                              <div className="flex items-center gap-1 opacity-0 group-hover/item:opacity-100 transition-opacity">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingChecklistId(item.id);
-                                    setEditingChecklistTitle(item.title);
-                                  }}
-                                  className="text-base-content/40 hover:text-base-content p-1 transition-colors"
-                                  title="Editar"
-                                >
-                                  <PencilIcon className="size-3.5" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteChecklistItem(item.id)}
-                                  className="text-error/40 hover:text-error transition-colors p-1"
-                                  title="Eliminar"
-                                >
-                                  <Trash2Icon className="size-4" />
-                                </button>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <ChecklistAssigneePicker
+                                  users={accounts}
+                                  value={item.assignee || ""}
+                                  currentUserName={currentUser?.name || ""}
+                                  onChange={(newAssignee) =>
+                                    handleAssignChecklistItem(item.id, newAssignee)
+                                  }
+                                />
+                                <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover/item:opacity-100 transition-opacity">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingChecklistId(item.id);
+                                      setEditingChecklistTitle(item.title);
+                                    }}
+                                    className="text-base-content/40 hover:text-base-content p-1 transition-colors"
+                                    title="Editar"
+                                  >
+                                    <PencilIcon className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteChecklistItem(item.id)}
+                                    className="text-error/40 hover:text-error transition-colors p-1"
+                                    title="Eliminar"
+                                  >
+                                    <Trash2Icon className="size-4" />
+                                  </button>
+                                </div>
                               </div>
                             </>
                           )}
@@ -532,13 +584,20 @@ const CreatePage = () => {
                       ))}
                     </div>
 
-                    <form onSubmit={handleAddChecklistItem} className="flex items-center gap-2 mt-2">
+                    <form onSubmit={handleAddChecklistItem} className="flex items-center gap-2 mt-2 flex-wrap sm:flex-nowrap">
                       <input
                         type="text"
-                        className="input input-sm flex-1 bg-base-100 border border-base-content/20 text-sm focus:border-primary"
+                        className="input input-sm flex-1 min-w-[160px] bg-base-100 border border-base-content/20 text-sm focus:border-primary"
                         placeholder="Añadir un elemento..."
                         value={newChecklistItem}
                         onChange={(e) => setNewChecklistItem(e.target.value)}
+                      />
+                      <ChecklistAssigneePicker
+                        variant="input"
+                        users={accounts}
+                        value={newChecklistAssignee}
+                        currentUserName={currentUser?.name || ""}
+                        onChange={setNewChecklistAssignee}
                       />
                       <button
                         type="submit"
@@ -577,25 +636,15 @@ const CreatePage = () => {
               <h3 className="font-bold text-sm flex items-center gap-2 mb-3">
                 <UserIcon className="size-4" /> Asignar a
               </h3>
-              <button
-                type="button"
-                onClick={() => setShowMembersModal(true)}
-                className="btn btn-sm btn-ghost gap-2 w-full justify-start border border-base-content/10 hover:border-base-content/30 rounded-xl bg-base-100"
-              >
-                {user !== "Sin asignar" ? (
-                  <div className="avatar placeholder flex-shrink-0">
-                    <div className="bg-primary text-primary-content rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold">
-                      <span>{getInitials(user)}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="w-5 h-5 rounded-full bg-base-300 flex items-center justify-center text-base-content/40 flex-shrink-0">
-                    <UserIcon className="size-3" />
-                  </div>
-                )}
-                <span className="truncate">{user}</span>
-                <ChevronDownIcon className="size-4 ml-auto opacity-50 flex-shrink-0" />
-              </button>
+              <UserSelect
+                variant="select"
+                users={accounts}
+                value={user}
+                onChange={(selected) => {
+                  setUser(selected);
+                  setHasModifiedMetadata(true);
+                }}
+              />
             </div>
 
             <div className="p-4 border-b border-base-content/10 flex items-center justify-between bg-base-200/80">
@@ -612,18 +661,6 @@ const CreatePage = () => {
           </div>
         </div>
       </div>
-
-      {/* Members Popup Modal */}
-      <MembersModal
-        isOpen={showMembersModal}
-        onClose={() => setShowMembersModal(false)}
-        selectedUser={user}
-        onSelectUser={(selected) => {
-          setUser(selected);
-          setHasModifiedMetadata(true);
-        }}
-        accounts={accounts}
-      />
 
       {/* Confirmation Alert Modal for Unsaved Information */}
       {showDiscardConfirm && (

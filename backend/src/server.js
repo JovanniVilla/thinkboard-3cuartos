@@ -16,6 +16,7 @@ import projectRoutes from "./routes/projectRoutes.js";
 import projectTypeRoutes from "./routes/projectTypeRoutes.js";
 import projectStatusRoutes from "./routes/projectStatusRoutes.js";
 import taskSizeRoutes from "./routes/taskSizeRoutes.js";
+import valueRoutes from "./routes/valueRoutes.js";
 import fileRoutes from "./routes/fileRoutes.js";
 import subtaskRoutes from "./routes/subtaskRoutes.js";
 import videoNoteRoutes from "./routes/videoNoteRoutes.js";
@@ -64,7 +65,7 @@ app.use("/uploads", (req, res) => {
 
 app.use(express.json()); // this middleware will parse JSON bodies: req.body
 app.use(cookieParser());
-app.use(rateLimiter);
+app.use("/api", rateLimiter);
 
 // our simple custom middleware
 // app.use((req, res, next) => {
@@ -84,6 +85,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/project-types", projectTypeRoutes);
 app.use("/api/project-statuses", projectStatusRoutes);
 app.use("/api/task-sizes", taskSizeRoutes);
+app.use("/api/values", valueRoutes);
 app.use("/api/tasks", fileRoutes); // /api/tasks/:taskId/files
 app.use("/api/notes", fileRoutes); // alias /api/notes/:taskId/files
 app.use("/api/files", fileRoutes); // /api/files/:fileId, /api/files/:fileId/subtasks
@@ -96,10 +98,28 @@ app.use("/api/time", timeRoutes); // /api/time (active, start, pause, heartbeat,
 app.use("/api/admin/time", timeAdminRoutes); // /api/admin/time (reports, goals, entries, audits)
 
 if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+  const distPath = path.join(__dirname, "../frontend/dist");
+
+  app.use(
+    express.static(distPath, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith("index.html")) {
+          res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
+      },
+    })
+  );
+
+  // Never fall back missing static asset chunks to index.html (avoids MIME mismatch on stale chunks)
+  app.use("/assets", (req, res) => {
+    res.status(404).end();
+  });
 
   app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../frontend", "dist", "index.html"));
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.sendFile(path.join(distPath, "index.html"));
   });
 }
 
