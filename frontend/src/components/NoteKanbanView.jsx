@@ -3,6 +3,7 @@ import { PenSquareIcon, ArchiveIcon, ZapIcon, UserIcon, AtSignIcon, CalendarIcon
 import { useAuth } from "../lib/AuthContext";
 import { useTheme } from "../lib/ThemeContext";
 import { Link, useLocation } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 import { formatDate } from "../lib/utils";
 import { getPillStyle, getPriorityPill, getValuePill, getStatusPill } from "../lib/colorUtils";
 import api from "../lib/axios";
@@ -254,7 +255,7 @@ const NoteKanbanView = ({
                       <div className="flex items-center gap-0.5 opacity-60 hover:opacity-100 transition-opacity flex-shrink-0">
                         <Link
                           to={`/note/${note._id}`}
-                          state={{ returnTo: location.pathname + location.search }}
+                          state={getModalState(location)}
                           className="btn btn-ghost btn-xs btn-square text-base-content/70 hover:text-primary"
                           title="Editar"
                         >
@@ -274,7 +275,7 @@ const NoteKanbanView = ({
                     const titleLink = (
                       <Link
                         to={`/note/${note._id}`}
-                        state={{ returnTo: location.pathname + location.search }}
+                        state={getModalState(location)}
                         className="font-semibold text-sm text-base-content hover:text-primary transition-colors break-words whitespace-normal block leading-snug"
                       >
                         {note.title}

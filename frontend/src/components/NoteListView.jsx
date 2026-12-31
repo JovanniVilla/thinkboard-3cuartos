@@ -23,6 +23,7 @@ import { useLabels } from "../lib/useLabels";
 import { useTaskSizes } from "../lib/useTaskSizes";
 import { useTimeTracking } from "../lib/TimeTrackingContext";
 import { Link, useNavigate, useLocation } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 import { formatDate } from "../lib/utils";
 import { getPillStyle, getStatusPill, getPriorityPill, getValuePill } from "../lib/colorUtils";
 import api from "../lib/axios";
@@ -482,7 +483,7 @@ const NoteListView = ({
                 <>
                   <Link
                     to={`/note/${note._id}`}
-                    state={{ returnTo: location.pathname + location.search }}
+                    state={getModalState(location)}
                     className="hover:text-primary transition-colors duration-120 block break-words whitespace-normal flex-1"
                     title={note.title}
                     onClick={(e) => e.stopPropagation()}
@@ -969,7 +970,7 @@ const NoteListView = ({
             <div className="flex items-center justify-end gap-1 opacity-75 group-hover:opacity-100 transition-opacity duration-120">
               <Link
                 to={`/note/${note._id}`}
-                state={{ returnTo: location.pathname + location.search }}
+                state={getModalState(location)}
                 className="btn btn-ghost btn-xs btn-square rounded-md text-on-surface-variant hover:text-primary hover:bg-primary-tint/50"
                 title="Editar tarea"
                 onClick={(e) => e.stopPropagation()}
@@ -1126,7 +1127,7 @@ const NoteListView = ({
                 }`}
                 onClick={() =>
                   navigate(`/note/${note._id}`, {
-                    state: { returnTo: location.pathname + location.search },
+                    state: getModalState(location),
                   })
                 }
               >

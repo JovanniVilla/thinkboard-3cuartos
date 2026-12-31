@@ -1,7 +1,9 @@
 import { NotebookIcon } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 
 const NotesNotFound = () => {
+  const location = useLocation();
   return (
     <div className="flex flex-col items-center justify-center py-16 space-y-6 max-w-md mx-auto text-center">
       <div className="bg-primary/10 rounded-full p-8">
@@ -11,7 +13,7 @@ const NotesNotFound = () => {
       <p className="text-base-content/70">
         Ready to organize your thoughts? Create your first note to get started on your journey.
       </p>
-      <Link to="/create" className="btn btn-primary">
+      <Link to="/create" state={getModalState(location)} className="btn btn-primary">
         Create Your First Note
       </Link>
     </div>

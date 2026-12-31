@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { useState, useEffect, useCallback } from "react";
+import { useLocation, useNavigate } from "react-router";
 import Navbar from "../components/Navbar";
 import RateLimitedUI from "../components/RateLimitedUI";
 import api from "../lib/axios";
@@ -31,7 +31,6 @@ const HomePage = () => {
   const { values } = useValues();
   const { user: currentUser } = useAuth();
   const location = useLocation();
-  const prevPathRef = useRef(location.pathname);
 
   const navigate = useNavigate();
 
@@ -194,17 +193,6 @@ const HomePage = () => {
     fetchNotes();
   }, [fetchNotes]);
 
-  const resetFilters = useCallback(() => {
-    setSearchQuery("");
-    setSelectedStatus("");
-    setSelectedPriority("");
-    setSelectedValue("");
-    setSelectedUser("");
-    handleSetSelectedProject("");
-    setShowCompleted(false);
-    setShowMyTasks(true);
-  }, [handleSetSelectedProject]);
-
   const handleNoteCreated = useCallback((newNote) => {
     if (!newNote) return;
 
@@ -280,17 +268,6 @@ const HomePage = () => {
     if (!deletedNoteId) return;
     setNotes((prevNotes) => prevNotes.filter((n) => n._id !== deletedNoteId));
   }, []);
-
-  // When returning from child modal routes (/create or /note/:id) back to "/", automatically refetch
-  useEffect(() => {
-    if (
-      location.pathname === "/" &&
-      (prevPathRef.current?.startsWith("/create") || prevPathRef.current?.startsWith("/note/"))
-    ) {
-      fetchNotes();
-    }
-    prevPathRef.current = location.pathname;
-  }, [location.pathname, fetchNotes]);
 
   // Global event listener for note updates across the application
   useEffect(() => {
@@ -511,16 +488,6 @@ const HomePage = () => {
           </div>
         )}
       </div>
-      <Outlet
-        context={{
-          fetchNotes,
-          onNoteCreated: handleNoteCreated,
-          onNoteUpdated: handleNoteUpdated,
-          onNoteDeleted: handleNoteDeleted,
-          resetFilters,
-          highlightedNoteId,
-        }}
-      />
     </div>
   );
 };

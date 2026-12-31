@@ -1,10 +1,12 @@
 import { useRef } from "react";
 import { PlayIcon, PauseIcon, ClockIcon } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../../lib/modalRoutes";
 import { useTimeTracking } from "../../lib/TimeTrackingContext";
 import { formatDuration } from "../../lib/timeUtils";
 
 const GlobalTimerWidget = () => {
+  const location = useLocation();
   const {
     isGlobalRunning,
     todayGlobalSeconds,
@@ -86,6 +88,7 @@ const GlobalTimerWidget = () => {
       {activeNoteEntry && (
         <Link
           to={`/note/${activeNoteEntry.noteId?._id || activeNoteEntry.noteId}`}
+          state={getModalState(location)}
           className="hidden md:flex items-center gap-1.5 pl-2 border-l border-outline-subtle text-[11px] font-semibold text-success hover:underline max-w-[120px] sm:max-w-[160px] truncate transition-colors duration-120"
           title={`Tarea activa: ${activeNoteEntry.noteId?.title || "Tarea"} (clic para ver tarea)`}
         >

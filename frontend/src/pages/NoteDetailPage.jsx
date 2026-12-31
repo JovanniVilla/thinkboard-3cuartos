@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { Link, useNavigate, useLocation, useParams, useOutletContext } from "react-router";
+import { Link, useNavigate, useLocation, useParams } from "react-router";
+import { getModalCloseTarget } from "../lib/modalRoutes";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import {
@@ -135,10 +136,9 @@ const NoteDetailPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
-  const outletContext = useOutletContext();
 
-  const returnToRef = useRef(location.state?.returnTo || "/");
-  returnToRef.current = location.state?.returnTo || "/";
+  const closeTargetRef = useRef(getModalCloseTarget(location));
+  closeTargetRef.current = getModalCloseTarget(location);
 
   const activeNoteEntryRef = useRef(activeNoteEntry);
   activeNoteEntryRef.current = activeNoteEntry;
@@ -178,7 +178,20 @@ const NoteDetailPage = () => {
         console.error("Error al pausar timer al cerrar:", err);
       }
     }
-    navigate(returnToRef.current);
+    const syncId = noteIdRef.current;
+    if (syncId) {
+      api.get(`/notes/${syncId}`)
+        .then((res) =>
+          window.dispatchEvent(
+            new CustomEvent("thinkboard:notes-updated", {
+              detail: { action: "update", note: res.data },
+            })
+          )
+        )
+        .catch(() => {});
+    }
+    const { to, options } = closeTargetRef.current;
+    navigate(to, options);
   }, [navigate]);
 
   // Manejo seguro del clic en el fondo oscuro: no cerrar al arrastrar o hacer clic en la scrollbar
@@ -261,16 +274,14 @@ const NoteDetailPage = () => {
       }
 
       await api.delete(`/notes/${id}`);
-      if (outletContext?.onNoteDeleted) {
-        outletContext.onNoteDeleted(id);
-      }
       window.dispatchEvent(
         new CustomEvent("thinkboard:notes-updated", {
           detail: { action: "delete", id },
         })
       );
       toast.success("Tarea archivada");
-      navigate(returnToRef.current);
+      const { to, options } = closeTargetRef.current;
+      navigate(to, options);
     } catch (error) {
       console.error("Error archiving the note:", error);
       toast.error("Error al archivar la tarea");
@@ -288,9 +299,6 @@ const NoteDetailPage = () => {
     try {
       const res = await api.put(`/notes/${id}`, mergedNote);
       setNote(res.data);
-      if (outletContext?.onNoteUpdated) {
-        outletContext.onNoteUpdated(res.data);
-      }
       window.dispatchEvent(
         new CustomEvent("thinkboard:notes-updated", {
           detail: { action: "update", note: res.data },
@@ -1600,9 +1608,6 @@ const NoteDetailPage = () => {
             currentUser={currentUser}
             onNoteUpdated={(updatedNote) => {
               setNote(updatedNote);
-              if (outletContext?.onNoteUpdated) {
-                outletContext.onNoteUpdated(updatedNote);
-              }
             }}
             onSaveActivities={(nextActivities) => {
               setNote({ ...note, activities: nextActivities });

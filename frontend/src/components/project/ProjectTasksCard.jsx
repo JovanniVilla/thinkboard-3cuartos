@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../../lib/modalRoutes";
 import {
   CheckCircle2Icon,
   CheckSquareIcon,
@@ -20,6 +21,7 @@ const ProjectTasksCard = ({
   isDark = false,
   getUserColor,
 }) => {
+  const location = useLocation();
   const [showCompleted, setShowCompleted] = useState(false);
 
   const categoryCounts = useMemo(() => {
@@ -85,7 +87,7 @@ const ProjectTasksCard = ({
 
           <Link
             to={`/create?projectId=${project._id}`}
-            state={{ returnTo: `/projects/${project._id}` }}
+            state={getModalState(location)}
             className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-primary text-primary-content hover:bg-primary-container transition-colors duration-120 shrink-0"
             title="Agregar tarea"
             aria-label="Agregar tarea"
@@ -184,7 +186,7 @@ const ProjectTasksCard = ({
           </p>
           <Link
             to={`/create?projectId=${project._id}`}
-            state={{ returnTo: `/projects/${project._id}` }}
+            state={getModalState(location)}
             className="btn btn-sm btn-primary rounded-md gap-1.5"
           >
             <PlusIcon className="size-4" />
@@ -232,7 +234,7 @@ const ProjectTasksCard = ({
               <Link
                 key={task._id}
                 to={`/note/${task._id}`}
-                state={{ returnTo: `/projects/${project._id}` }}
+                state={getModalState(location)}
                 className="bg-surface-low border border-outline-subtle/70 rounded-md px-3.5 py-3 flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between xl:gap-4 hover:bg-surface-mid/70 hover:border-primary/40 transition-colors duration-120 group"
               >
                 {/* Row 1: Priority dot + readable task title */}

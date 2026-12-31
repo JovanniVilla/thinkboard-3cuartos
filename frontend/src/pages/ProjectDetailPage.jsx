@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import {
@@ -41,6 +42,7 @@ import ProjectActivityCard from "../components/project/ProjectActivityCard";
 
 const ProjectDetailPage = () => {
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   const { isDark } = useTheme();
@@ -633,7 +635,7 @@ const ProjectDetailPage = () => {
             {!project.archived && (
               <Link
                 to={`/create?projectId=${project._id}`}
-                state={{ returnTo: `/projects/${project._id}` }}
+                state={getModalState(location)}
                 className="inline-flex items-center justify-center gap-1.5 w-8 h-8 px-0 sm:w-auto sm:h-9 sm:px-3 rounded-md bg-primary text-primary-content hover:bg-primary-container text-xs font-semibold transition-colors duration-120"
                 title="Nueva tarea"
               >

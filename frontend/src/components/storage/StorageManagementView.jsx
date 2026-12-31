@@ -22,7 +22,8 @@ import {
   SlidersHorizontalIcon,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../../lib/modalRoutes";
 
 // Ring/donut chart SVG helper component
 function StorageDonutChart({ breakdown, totalBytes }) {
@@ -135,6 +136,7 @@ export default function StorageManagementView({
   boardConfig: externalBoardConfig,
   setBoardConfig: setExternalBoardConfig,
 }) {
+  const location = useLocation();
   // Stats state
   const [stats, setStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(true);
@@ -953,6 +955,7 @@ export default function StorageManagementView({
                             <div className="flex items-center gap-1.5">
                               <Link
                                 to={`/note/${file.task._id}`}
+                                state={getModalState(location)}
                                 className="text-xs font-medium text-primary hover:underline flex items-center gap-1 truncate max-w-[180px]"
                                 title={file.task.title}
                               >

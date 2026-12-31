@@ -1,8 +1,9 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Route, Routes } from "react-router";
+import { Route, Routes, useLocation } from "react-router";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
+import ModalRouteShell from "./components/ModalRouteShell";
 import { useTheme } from "./lib/ThemeContext";
 import IdleModal from "./components/timetracking/IdleModal";
 
@@ -48,6 +49,8 @@ const ModalLoader = () => (
 
 const App = () => {
   const { theme } = useTheme();
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation;
 
   useEffect(() => {
     const handlePreloadError = () => {
@@ -72,39 +75,74 @@ const App = () => {
       />
       <RouteErrorBoundary>
         <Suspense fallback={<PageLoader />}>
-          <Routes>
+          <Routes location={backgroundLocation || location}>
             {/* Public auth routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
             {/* Protected routes */}
-            <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>}>
-              <Route
-                path="note/:id"
-                element={
-                  <RouteErrorBoundary>
-                    <Suspense fallback={<ModalLoader />}>
-                      <NoteDetailPage />
-                    </Suspense>
-                  </RouteErrorBoundary>
-                }
-              />
-              <Route
-                path="create"
-                element={
-                  <RouteErrorBoundary>
-                    <Suspense fallback={<ModalLoader />}>
-                      <CreatePage />
-                    </Suspense>
-                  </RouteErrorBoundary>
-                }
-              />
-            </Route>
+            <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+            <Route
+              path="/note/:id"
+              element={
+                <ProtectedRoute>
+                  <ModalRouteShell>
+                    <RouteErrorBoundary>
+                      <Suspense fallback={<ModalLoader />}>
+                        <NoteDetailPage />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  </ModalRouteShell>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <ProtectedRoute>
+                  <ModalRouteShell>
+                    <RouteErrorBoundary>
+                      <Suspense fallback={<ModalLoader />}>
+                        <CreatePage />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  </ModalRouteShell>
+                </ProtectedRoute>
+              }
+            />
             <Route path="/projects" element={<ProtectedRoute noClient><ProjectsPage /></ProtectedRoute>} />
             <Route path="/projects/:id" element={<ProtectedRoute noClient><ProjectDetailPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfileSettingsPage /></ProtectedRoute>} />
             <Route path="/board-settings" element={<ProtectedRoute adminOnly><BoardSettingsPage /></ProtectedRoute>} />
           </Routes>
+          {backgroundLocation && (
+            <Routes>
+              <Route
+                path="/note/:id"
+                element={
+                  <ProtectedRoute>
+                    <RouteErrorBoundary>
+                      <Suspense fallback={<ModalLoader />}>
+                        <NoteDetailPage />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/create"
+                element={
+                  <ProtectedRoute>
+                    <RouteErrorBoundary>
+                      <Suspense fallback={<ModalLoader />}>
+                        <CreatePage />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  </ProtectedRoute>
+                }
+              />
+            </Routes>
+          )}
         </Suspense>
       </RouteErrorBoundary>
       <IdleModal />

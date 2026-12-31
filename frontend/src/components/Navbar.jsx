@@ -1,4 +1,5 @@
 import { Link, useNavigate, useLocation } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 import { PlusIcon, SettingsIcon, UserRoundCogIcon, LogOutIcon, UserIcon, ShieldIcon, FolderKeyIcon } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../lib/AuthContext";
@@ -67,7 +68,7 @@ const Navbar = () => {
 
             <Link
               to={"/create"}
-              state={{ returnTo: location.pathname + location.search }}
+              state={getModalState(location)}
               className="btn btn-primary btn-sm h-8 min-h-8 rounded-md px-3 sm:px-3.5 gap-1.5 font-semibold text-[13px] tracking-[0.01em]"
               title="New Note"
             >

@@ -1,4 +1,5 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../../lib/modalRoutes";
 import { ActivityIcon, LoaderIcon, PencilIcon, SendIcon } from "lucide-react";
 import MarkdownEditor from "../MarkdownEditor";
 import MarkdownRenderer from "../MarkdownRenderer";
@@ -11,7 +12,6 @@ const TABS = [
 ];
 
 const ProjectActivityCard = ({
-  projectId,
   activities = [],
   activityFilter,
   onFilterChange,
@@ -30,6 +30,7 @@ const ProjectActivityCard = ({
   accountsList = [],
   getUserColor,
 }) => {
+  const location = useLocation();
   return (
     <article className="bg-surface-lowest border border-outline-subtle rounded-lg p-5 flex flex-col gap-4">
       <header className="flex items-center justify-between gap-2">
@@ -133,7 +134,7 @@ const ProjectActivityCard = ({
                       {act.taskId ? (
                         <Link
                           to={`/note/${act.taskId}`}
-                          state={{ returnTo: `/projects/${projectId}` }}
+                          state={getModalState(location)}
                           className="inline-flex items-center gap-1.5 max-w-full px-2 py-0.5 rounded bg-primary-tint/70 hover:bg-primary-tint border border-primary/15 text-[10px] transition-colors"
                           title={act.taskTitle || "Abrir tarea"}
                         >

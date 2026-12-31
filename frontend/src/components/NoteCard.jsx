@@ -1,5 +1,6 @@
 import { PenSquareIcon, Trash2Icon, ZapIcon, UserIcon, ClockIcon, TrendingUpIcon } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { getModalState } from "../lib/modalRoutes";
 import { formatDate, stripMarkdown } from "../lib/utils";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
@@ -18,6 +19,7 @@ const getInitials = (name = "") => {
 };
 
 const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [], users = [] }) => {
+  const location = useLocation();
   const { activeNoteEntry } = useTimeTracking();
   const { isDark } = useTheme();
   const isRunning = Boolean(
@@ -56,6 +58,7 @@ const NoteCard = ({ note, setNotes, statuses = [], priorities = [], values = [],
   return (
     <Link
       to={`/note/${note._id}`}
+      state={getModalState(location)}
       className="card bg-base-100 hover:border-primary/40 transition-all duration-120 border-t-[3px] border-solid overflow-hidden border border-outline-subtle rounded-lg"
       style={{ borderTopColor: statusPill.dotColor }}
     >

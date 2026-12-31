@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate, useLocation, useOutletContext } from "react-router";
+import { useNavigate, useLocation } from "react-router";
+import { getModalCloseTarget } from "../lib/modalRoutes";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
 import {
@@ -38,7 +39,6 @@ const CreatePage = () => {
   const { user: currentUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const outletContext = useOutletContext();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -147,8 +147,9 @@ const CreatePage = () => {
     : Math.round((checklist.filter(i => i.completed).length / checklist.length) * 100);
 
   const forceClose = useCallback(() => {
-    navigate(location.state?.returnTo || "/");
-  }, [navigate, location.state?.returnTo]);
+    const { to, options } = getModalCloseTarget(location);
+    navigate(to, options);
+  }, [navigate, location]);
 
   const handleRequestClose = useCallback(() => {
     if (loading) return;
@@ -226,14 +227,7 @@ const CreatePage = () => {
       const newNote = res.data;
       toast.success("¡Tarea creada exitosamente!");
 
-      // Update parent list immediately so the new task appears without needing a manual refresh
-      if (outletContext?.onNoteCreated) {
-        outletContext.onNoteCreated(newNote);
-      } else if (outletContext?.fetchNotes) {
-        outletContext.fetchNotes();
-      }
-
-      // Notify global listeners (e.g. ProjectDetailPage or other subscribers)
+      // Notify global listeners (e.g. HomePage, ProjectDetailPage)
       window.dispatchEvent(
         new CustomEvent("thinkboard:notes-updated", {
           detail: { action: "create", note: newNote },
