@@ -12,7 +12,7 @@ import { useProjectTypes } from "../lib/useProjectTypes";
 import { useProjectStatuses } from "../lib/useProjectStatuses";
 import { useAccounts } from "../lib/useAccounts";
 import { useStatuses } from "../lib/useStatuses";
-import ThemeToggle from "../components/ThemeToggle";
+import Navbar from "../components/Navbar";
 import { useAuth } from "../lib/AuthContext";
 
 import ProjectGridView from "../components/ProjectGridView";
@@ -516,43 +516,33 @@ const ProjectsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-base-200 pb-12">
-      <div className="w-full px-4 sm:px-8 py-8">
+    <div className="min-h-screen bg-canvas flex flex-col pb-12">
+      <Navbar />
+      <div className="w-full px-3 sm:px-6 py-6 flex-1">
         
         {/* Header */}
-        <div className="mb-8">
-          {/* Mobile Top Bar */}
-          <div className="flex items-center justify-between lg:hidden mb-6">
-            <Link to="/" className="btn btn-ghost btn-sm gap-1 text-base-content/70 hover:text-base-content -ml-2">
-              <ArrowLeftIcon className="h-5 w-5" />
-              <span className="text-base font-medium">Volver</span>
-            </Link>
-            <div className="bg-base-100 rounded-full shadow-sm border border-base-content/5 flex items-center justify-center p-0.5">
-              <ThemeToggle />
-            </div>
-          </div>
-
+        <div className="mb-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <Link to="/" className="hidden lg:flex btn btn-ghost btn-sm gap-1 text-base-content/70 hover:text-base-content">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+              <Link to="/" className="btn btn-ghost btn-sm gap-1 text-on-surface-variant hover:text-base-content self-start sm:self-auto -ml-2 sm:ml-0">
                 <ArrowLeftIcon className="h-4 w-4" />
                 Volver
               </Link>
               
-              <div className="flex flex-col gap-1 lg:block">
-                <h1 className="text-3xl lg:text-3xl font-bold flex items-center gap-3 text-base-content">
-                  <div className="p-2 bg-primary/10 rounded-2xl lg:bg-transparent lg:p-0 text-primary lg:text-inherit">
-                    <FolderKeyIcon className="size-7 lg:size-8" />
+              <div className="flex flex-col gap-0.5">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold flex items-center gap-2.5 text-base-content">
+                  <div className="p-1.5 bg-primary/10 rounded-xl lg:bg-transparent lg:p-0 text-primary lg:text-inherit">
+                    <FolderKeyIcon className="size-6 sm:size-7 lg:size-8" />
                   </div>
                   Proyectos
                 </h1>
-                <p className="text-base-content/60 text-base lg:text-sm lg:mt-1 mt-1 max-w-sm">
+                <p className="text-on-surface-variant text-sm mt-1">
                   Administra los proyectos disponibles en el tablero.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-3 mt-4 lg:mt-0 w-full lg:w-auto flex-wrap">
+            <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-3 w-full lg:w-auto flex-wrap">
               {canManageProjects && (
                 <button
                   type="button"
@@ -606,10 +596,6 @@ const ProjectsPage = () => {
                     <ColumnsIcon className="size-4" />
                   </button>
                 )}
-              </div>
-
-              <div className="hidden lg:block">
-                <ThemeToggle />
               </div>
 
               {canManageProjects && !showArchived && (

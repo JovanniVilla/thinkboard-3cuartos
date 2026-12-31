@@ -10,16 +10,15 @@ import {
   FolderOpenIcon,
   LayersIcon,
   LoaderIcon,
-  MoonIcon,
   MoreVerticalIcon,
   PencilIcon,
   PlusIcon,
   RotateCcwIcon,
   SparklesIcon,
-  SunIcon,
   TargetIcon,
   XIcon,
 } from "lucide-react";
+import Navbar from "../components/Navbar";
 import { useAuth } from "../lib/AuthContext";
 import { useTheme } from "../lib/ThemeContext";
 import { useProjectTypes } from "../lib/useProjectTypes";
@@ -44,7 +43,7 @@ const ProjectDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
 
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -493,8 +492,11 @@ const ProjectDetailPage = () => {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-canvas">
-        <LoaderIcon className="size-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-canvas flex flex-col">
+        <Navbar />
+        <div className="flex flex-1 items-center justify-center">
+          <LoaderIcon className="size-8 animate-spin text-primary" />
+        </div>
       </div>
     );
   }
@@ -514,18 +516,28 @@ const ProjectDetailPage = () => {
 
   return (
     <div className="min-h-screen bg-canvas flex flex-col">
+      <Navbar />
+
       {/* Top Contextual Header */}
-      <header className="sticky top-0 z-30 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-subtle">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-14 sm:h-16 py-2 sm:py-0 flex items-center justify-between gap-2">
+      <div
+        role="region"
+        aria-label="Barra de acciones del proyecto"
+        className="sticky top-14 z-20 bg-surface-lowest/95 backdrop-blur-md border-b border-outline-subtle"
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-12 sm:h-14 py-1.5 sm:py-0 flex items-center justify-between gap-2">
           {/* Left Identity Pills */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-low border border-outline-subtle/70 text-xs font-semibold text-on-surface-variant shrink-0">
+            <Link
+              to="/projects"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-low hover:bg-surface-mid border border-outline-subtle/70 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors duration-120 shrink-0"
+              title="Volver a Proyectos"
+            >
               <FolderOpenIcon
                 className="size-3.5"
                 style={{ color: project.color || "var(--tb-primary)" }}
               />
-              <span>Proyecto</span>
-            </span>
+              <span>Proyectos</span>
+            </Link>
 
             {/* Inline editable projectKey */}
             {editingKey ? (
@@ -643,27 +655,6 @@ const ProjectDetailPage = () => {
 
               {menuOpen && (
                 <div className="absolute right-0 top-full mt-2 w-60 z-50 bg-surface-lowest border border-outline-subtle rounded-lg shadow-lg p-2 space-y-2">
-                  {/* Theme toggle */}
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-xs font-medium text-base-content hover:bg-surface-low transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      {isDark ? (
-                        <SunIcon className="size-4 text-warning" />
-                      ) : (
-                        <MoonIcon className="size-4 text-secondary" />
-                      )}
-                      <span>Tema {isDark ? "claro" : "oscuro"}</span>
-                    </span>
-                    <span className="text-[10px] text-on-surface-variant">
-                      Cambiar
-                    </span>
-                  </button>
-
-                  <div className="h-px bg-outline-subtle/60" />
-
                   {/* Color selector */}
                   <div className="px-2.5 py-1 space-y-2">
                     <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide block">
@@ -755,10 +746,10 @@ const ProjectDetailPage = () => {
             </Link>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
+      <main className="relative z-0 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
         {project.archived && (
           <div
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-lg border"

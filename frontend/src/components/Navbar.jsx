@@ -11,6 +11,8 @@ const Navbar = () => {
   const { boardConfig } = useBoardConfig();
   const navigate = useNavigate();
   const location = useLocation();
+  const isProjectsRoute =
+    location.pathname === "/projects" || location.pathname.startsWith("/projects/");
 
   const handleLogout = async () => {
     try {
@@ -34,9 +36,8 @@ const Navbar = () => {
   };
 
   return (
-    <header className="bg-base-100 border-b border-outline-subtle w-full sticky top-0 z-30">
-      <div className="w-full px-3 sm:px-6 py-2.5">
-        <div className="flex items-center justify-between gap-2 sm:gap-4">
+    <header className="bg-base-100 border-b border-outline-subtle w-full sticky top-0 z-40 h-14 shrink-0">
+      <div className="w-full h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <img src="/logo.png" alt="Logo" className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0 rounded-md" />
             <div className="hidden sm:flex items-baseline gap-2 min-w-0">
@@ -52,7 +53,12 @@ const Navbar = () => {
             {user?.role !== "client" && (
               <Link
                 to={"/projects"}
-                className="btn btn-ghost btn-sm btn-square rounded-md border border-outline-subtle bg-base-100 text-on-surface-variant hover:bg-base-200 hover:text-primary hover:border-primary/40 transition-all duration-120 ease-out"
+                aria-current={isProjectsRoute ? "page" : undefined}
+                className={`btn btn-ghost btn-sm btn-square rounded-md border transition-all duration-120 ease-out ${
+                  isProjectsRoute
+                    ? "bg-primary-tint text-on-primary-tint border-primary/40 hover:bg-primary-tint/80"
+                    : "border-outline-subtle bg-base-100 text-on-surface-variant hover:bg-base-200 hover:text-primary hover:border-primary/40"
+                }`}
                 title="Proyectos"
               >
                 <FolderKeyIcon className="size-4" />
@@ -153,10 +159,13 @@ const Navbar = () => {
                   <li className={`sm:hidden ${user?.role === "client" ? "hidden" : ""}`}>
                     <Link
                       to="/projects"
+                      aria-current={isProjectsRoute ? "page" : undefined}
                       onClick={() => document.activeElement?.blur()}
-                      className="text-base-content hover:bg-base-200 rounded-md font-medium gap-2 transition-colors duration-120"
+                      className={`hover:bg-base-200 rounded-md font-medium gap-2 transition-colors duration-120 ${
+                        isProjectsRoute ? "bg-primary-tint/60 text-on-primary-tint" : "text-base-content"
+                      }`}
                     >
-                      <FolderKeyIcon className="size-4 text-accent" />
+                      <FolderKeyIcon className={`size-4 ${isProjectsRoute ? "text-on-primary-tint" : "text-accent"}`} />
                       Proyectos
                     </Link>
                   </li>
@@ -175,7 +184,6 @@ const Navbar = () => {
               </div>
             )}
           </div>
-        </div>
       </div>
     </header>
   );
