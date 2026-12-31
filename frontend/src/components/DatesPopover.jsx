@@ -1,11 +1,56 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { CalendarIcon, ClockIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import {
+  CalendarIcon,
+  ClockIcon,
+  ChevronDownIcon,
+  XIcon,
+  AlertTriangleIcon,
+} from "lucide-react";
 
-const HOURLY_OPTIONS = Array.from(
+const WORK_HOURLY_OPTIONS = Array.from(
+  { length: 10 },
+  (_, i) => `${String(i + 9).padStart(2, "0")}:00`
+);
+
+const ALL_HOURLY_OPTIONS = Array.from(
   { length: 24 },
   (_, i) => `${String(i).padStart(2, "0")}:00`
 );
+
+const getOffHoursWarning = (timeStr) => {
+  if (!timeStr || typeof timeStr !== "string") return null;
+  const parts = timeStr.split(":").map(Number);
+  if (parts.length !== 2 || parts.some(Number.isNaN)) return null;
+  const [hours, minutes] = parts;
+  const totalMinutes = hours * 60 + minutes;
+
+  if (totalMinutes < 7 * 60) {
+    const suggestedHour = hours === 0 ? 12 : hours + 12;
+    const suggestedTime = `${String(suggestedHour).padStart(2, "0")}:${String(
+      minutes
+    ).padStart(2, "0")}`;
+    return {
+      type: "early",
+      time: timeStr,
+      suggestedTime,
+      message: `${timeStr} es horario de madrugada (antes de las 07:00).`,
+    };
+  }
+
+  if (totalMinutes > 20 * 60) {
+    return {
+      type: "late",
+      time: timeStr,
+      suggestedTime: null,
+      message: `${timeStr} es horario nocturno (después de las 20:00), fuera del horario laboral.`,
+    };
+  }
+
+  return null;
+};
+
+const isOffHourSlot = (hourStr) => Boolean(getOffHoursWarning(hourStr));
 
 const toLocalDateInput = (value) => {
   if (!value) return "";
@@ -118,6 +163,7 @@ const DatesPopover = ({
   );
   // Active hourly/manual time picker: "start" | "due" | null
   const [activeTimePicker, setActiveTimePicker] = useState(null);
+  const [showAllHours, setShowAllHours] = useState(false);
   const [manualTimeInput, setManualTimeInput] = useState("");
   const [manualTimeError, setManualTimeError] = useState("");
   const [isMobile, setIsMobile] = useState(() =>
@@ -147,6 +193,7 @@ const DatesPopover = ({
       setDueDateVal(toLocalDateInput(initialDueDate));
       setDueTimeVal(toLocalTimeValue(initialDueDate));
       setActiveTimePicker(null);
+      setShowAllHours(false);
       setManualTimeInput("");
       setManualTimeError("");
     }
@@ -182,12 +229,14 @@ const DatesPopover = ({
   const handleToggleTimePicker = (field) => {
     if (activeTimePicker === field) {
       setActiveTimePicker(null);
+      setShowAllHours(false);
       setManualTimeError("");
       return;
     }
     const currentVal =
       field === "start" ? startTimeVal || "09:00" : dueTimeVal || "18:00";
     setActiveTimePicker(field);
+    setShowAllHours(false);
     setManualTimeInput(currentVal);
     setManualTimeError("");
   };
@@ -265,6 +314,7 @@ const DatesPopover = ({
     setDueDateVal("");
     setDueTimeVal("");
     setActiveTimePicker(null);
+    setShowAllHours(false);
     setManualTimeInput("");
     setManualTimeError("");
 
@@ -277,6 +327,26 @@ const DatesPopover = ({
   const renderDateTimeField = ({ field, label, dateVal, timeVal, minDate }) => {
     const isTimeOpen = activeTimePicker === field;
     const isDisabled = !dateVal;
+    const savedWarning = dateVal ? getOffHoursWarning(timeVal) : null;
+    const parsedPreview = isTimeOpen ? parseManualTime(manualTimeInput) : null;
+    const previewWarning =
+      parsedPreview && parsedPreview !== timeVal
+        ? getOffHoursWarning(parsedPreview)
+        : null;
+    const displayedHours = showAllHours
+      ? ALL_HOURLY_OPTIONS
+      : WORK_HOURLY_OPTIONS;
+
+    const warningBoxStyle = {
+      backgroundColor: "var(--tb-warning-container)",
+      color: "var(--tb-on-warning-container)",
+      borderColor: "color-mix(in srgb, var(--tb-warning) 35%, transparent)",
+    };
+
+    const warningButtonStyle = {
+      backgroundColor: "var(--tb-warning)",
+      color: "var(--tb-on-warning)",
+    };
 
     return (
       <div>
@@ -317,8 +387,19 @@ const DatesPopover = ({
                 ? "bg-surface-low/60 border-outline-subtle/70 text-on-surface-variant opacity-50 cursor-not-allowed"
                 : isTimeOpen
                 ? "border-primary bg-primary-tint/50 text-on-primary-tint"
+                : savedWarning
+                ? "hover:opacity-90"
                 : "bg-surface-low border-outline-subtle text-base-content hover:border-primary/50"
             }`}
+            style={
+              !isDisabled && !isTimeOpen && savedWarning
+                ? {
+                    borderColor: "var(--tb-warning)",
+                    backgroundColor: "var(--tb-warning-container)",
+                    color: "var(--tb-on-warning-container)",
+                  }
+                : undefined
+            }
             title={isDisabled ? "Selecciona primero una fecha" : "Seleccionar hora"}
           >
             <ClockIcon className="size-3.5 shrink-0 opacity-70" />
@@ -331,22 +412,68 @@ const DatesPopover = ({
           </button>
         </div>
 
+        {savedWarning && !previewWarning && (
+          <div
+            className="mt-2 px-2.5 py-2 rounded-md border text-[11px] leading-snug flex items-start gap-2"
+            style={warningBoxStyle}
+            role="alert"
+          >
+            <AlertTriangleIcon
+              className="size-3.5 shrink-0 mt-0.5"
+              style={{ color: "var(--tb-warning)" }}
+            />
+            <div className="min-w-0 flex-1">
+              <p>{savedWarning.message}</p>
+              {savedWarning.suggestedTime && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectHour(field, savedWarning.suggestedTime)}
+                  className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold text-[11px] tb-tabular transition-opacity hover:opacity-90"
+                  style={warningButtonStyle}
+                >
+                  ¿Quisiste decir {savedWarning.suggestedTime}? Cambiar
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {isTimeOpen && (
           <div className="mt-2 p-2.5 rounded-md bg-surface-low border border-outline-subtle space-y-2.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant block">
-              Cada hora
-            </span>
-            <div className="grid grid-cols-4 gap-1">
-              {HOURLY_OPTIONS.map((hourStr) => {
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant">
+                {showAllHours ? "Todas las horas (24h)" : "Horario laboral (09–18h)"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllHours((prev) => !prev)}
+                className="text-[11px] font-semibold text-primary hover:underline transition-colors shrink-0"
+              >
+                {showAllHours ? "Solo laboral" : "Ver todas"}
+              </button>
+            </div>
+            <div
+              className={
+                showAllHours
+                  ? "grid grid-cols-4 gap-1"
+                  : "grid grid-cols-5 gap-1"
+              }
+            >
+              {displayedHours.map((hourStr) => {
                 const isSelected = timeVal === hourStr;
+                const offHour = showAllHours && isOffHourSlot(hourStr);
                 return (
                   <button
                     key={hourStr}
                     type="button"
                     onClick={() => handleSelectHour(field, hourStr)}
-                    className={`py-1 rounded text-[11px] tb-tabular font-medium transition-colors duration-120 ${
+                    className={`${
+                      showAllHours ? "py-1" : "px-0.5 py-1.5"
+                    } rounded text-[11px] tb-tabular font-medium transition-colors duration-120 ${
                       isSelected
                         ? "bg-primary text-primary-content font-semibold"
+                        : offHour
+                        ? "bg-surface-lowest/70 text-on-surface-variant border border-outline-subtle/50 hover:bg-primary-tint hover:text-on-primary-tint"
                         : "bg-surface-lowest text-base-content border border-outline-subtle/70 hover:bg-primary-tint hover:text-on-primary-tint"
                     }`}
                   >
@@ -391,6 +518,33 @@ const DatesPopover = ({
               </div>
               {manualTimeError && (
                 <p className="text-[11px] text-error">{manualTimeError}</p>
+              )}
+              {!manualTimeError && previewWarning && (
+                <div
+                  className="px-2.5 py-2 rounded-md border text-[11px] leading-snug flex items-start gap-2"
+                  style={warningBoxStyle}
+                  role="alert"
+                >
+                  <AlertTriangleIcon
+                    className="size-3.5 shrink-0 mt-0.5"
+                    style={{ color: "var(--tb-warning)" }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p>{previewWarning.message}</p>
+                    {previewWarning.suggestedTime && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSelectHour(field, previewWarning.suggestedTime)
+                        }
+                        className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold text-[11px] tb-tabular transition-opacity hover:opacity-90"
+                        style={warningButtonStyle}
+                      >
+                        Usar {previewWarning.suggestedTime}
+                      </button>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
           </div>
